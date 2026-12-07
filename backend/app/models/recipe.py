@@ -22,6 +22,11 @@ class RecipeIngredient(BaseModel):
         gt=0,
         description="משקל ביחידה אחת בגרמים (רלוונטי כאשר היחידה היא 'יחידה')",
     )
+    density_g_per_ml: Optional[float] = Field(
+        None,
+        gt=0,
+        description="צפיפות המצרך (גרם/מ\"ל) כפי שהתקבלה מ-/ingredients/analyze (אופציונלי)",
+    )
 
 
 class RecipeCalcRequest(BaseModel):
