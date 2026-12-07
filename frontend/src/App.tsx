@@ -22,6 +22,7 @@ import { usePersonalPlan } from "./hooks/usePersonalPlan";
 import { useDailyTracker } from "./hooks/useDailyTracker";
 import { useVitamins } from "./hooks/useVitamins";
 import { usePushNotifications } from "./hooks/usePushNotifications";
+import { ReminderTimesPanel } from "./components/ReminderTimesPanel";
 import { applyTheme } from "./hooks/useDarkMode";
 import { useWaterTracker } from "./hooks/useWaterTracker";
 import { useUserSettings } from "./hooks/useUserSettings";
@@ -611,6 +612,12 @@ function AppShell({
                   </span>
                   שגר התראת בדיקה
                 </button>
+              )}
+              {push.permission !== "unsupported" && push.subscribed && (
+                <ReminderTimesPanel
+                  times={settings.reminderTimes ?? {}}
+                  onChange={(next) => patchSettings({ reminderTimes: next })}
+                />
               )}
               {/* Coach section separator */}
               <div style={{ height: 1, background: "var(--border)", margin: "4px 0" }} role="separator" />
