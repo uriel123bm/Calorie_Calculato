@@ -21,12 +21,23 @@ on:
   push:
     tags:
       - "v*"
+  # Called by release.yml, because tags pushed with the built-in token
+  # do not trigger this workflow on their own.
+  workflow_call:
+    inputs:
+      ref:
+        description: "Tag or ref to deploy (defaults to the triggering ref)"
+        required: false
+        type: string
+        default: ""
 
 jobs:
   deploy-production:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
 
       - name: Install uv (required for FastAPI backend build)
         uses: astral-sh/setup-uv@v4
