@@ -13,6 +13,7 @@ GET    /push/cron/weekly-summary    — Sunday 08:00 IL — weekly activity summ
 """
 from __future__ import annotations
 
+import hmac
 import json
 import logging
 from typing import Annotated
@@ -47,11 +48,24 @@ class UnsubscribeIn(BaseModel):
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
-def _require_cron(x_cron_secret: Annotated[str | None, Header()] = None) -> None:
-    """Dependency: reject cron endpoint calls that lack the shared secret."""
-    if not settings.cron_secret:
+def _require_cron(
+    x_cron_secret: Annotated[str | None, Header()] = None,
+    authorization: Annotated[str | None, Header()] = None,
+) -> None:
+    """Dependency: reject cron endpoint calls that lack the shared secret.
+
+    Accepts either ``X-Cron-Secret: <secret>`` (GitHub workflows, manual calls)
+    or ``Authorization: Bearer <secret>`` (what Vercel Cron sends).
+    """
+    expected = settings.cron_secret
+    if not expected:
         return  # secret not configured → open in dev
-    if x_cron_secret != settings.cron_secret:
+    candidates = []
+    if x_cron_secret:
+        candidates.append(x_cron_secret)
+    if authorization and authorization.lower().startswith("bearer "):
+        candidates.append(authorization[7:].strip())
+    if not any(hmac.compare_digest(c.encode(), expected.encode()) for c in candidates):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid cron secret")
 
 
