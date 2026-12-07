@@ -23,7 +23,8 @@ import {
 import { PdfExportButton } from "./PdfExportButton";
 import { PersonalProductChips } from "./PersonalProductChips";
 import { TrackerManualAdd } from "./TrackerManualAdd";
-import { recentMealsToRepeat } from "../utils/recentMeals";
+import { entryToDailyInput, recentMealsToRepeat } from "../utils/recentMeals";
+import { lastLoggedDay } from "../utils/copyLastDay";
 import { SwipeDeleteRow } from "./SwipeDeleteRow";
 import type { UseWaterTrackerResult } from "../hooks/useWaterTracker";
 import { CUP_ML } from "../hooks/useWaterTracker";
@@ -382,6 +383,16 @@ export function DailyTracker({
     [state, history],
   );
 
+  const copyableDay = useMemo(
+    () => (state.entries.length === 0 ? lastLoggedDay(history, state.date) : null),
+    [state.entries.length, state.date, history],
+  );
+
+  const handleCopyLastDay = useCallback(() => {
+    if (!copyableDay) return;
+    for (const entry of copyableDay.entries) addEntry(entryToDailyInput(entry));
+  }, [copyableDay, addEntry]);
+
   const totals = useMemo(() => state.entries.reduce(
     (acc, e) => ({
       calories: acc.calories + e.calories,
@@ -690,6 +701,13 @@ export function DailyTracker({
             <span className="material-symbols-outlined tracker-empty-icon">restaurant</span>
             <p className="tracker-empty-title">לא נרשמו ארוחות להיום</p>
             <p className="tracker-empty-sub">הוסיפו ארוחה, מתכון, או פריט ידני למעלה</p>
+            {copyableDay && (
+              <button type="button" className="ghost" onClick={handleCopyLastDay}>
+                {copyableDay.isYesterday
+                  ? `העתק מאתמול (${copyableDay.entries.length})`
+                  : `העתק את היום האחרון שנרשם, ${copyableDay.date} (${copyableDay.entries.length})`}
+              </button>
+            )}
           </div>
         ) : (
           <>
