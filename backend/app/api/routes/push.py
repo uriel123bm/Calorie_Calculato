@@ -75,6 +75,64 @@ def _has_entries_today(db: Session, user_id: str) -> bool:
     return False
 
 
+def _today_progress(db: Session, user_id: str) -> tuple[float, float] | None:
+    """Return (calories logged today, daily target) from the synced tracker blob.
+
+    None when the user has no tracker data yet. Calories count as 0 when the
+    stored day is not today (the blob still holds an older day).
+    """
+    import datetime
+    today = datetime.date.today().isoformat()
+    bucket = (
+        db.query(UserData)
+        .filter(UserData.user_id == user_id, UserData.key == "tracker")
+        .first()
+    )
+    if not bucket:
+        return None
+    try:
+        data = json.loads(bucket.value_json)
+    except Exception:
+        return None
+    if not isinstance(data, dict):
+        return None
+    target = data.get("targetCalories")
+    target_f = float(target) if isinstance(target, (int, float)) and not isinstance(target, bool) else 0.0
+    calories = 0.0
+    if data.get("date") == today:
+        for entry in data.get("entries", []):
+            if isinstance(entry, dict):
+                value = entry.get("calories")
+                if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0:
+                    calories += float(value)
+    return calories, max(0.0, target_f)
+
+
+# Skip the evening nudge once the day looks logged (>= this share of the goal).
+EVENING_DONE_RATIO = 0.8
+
+
+def evening_reminder_message(progress: tuple[float, float]) -> tuple[str, str] | None:
+    """Pick the evening push text, or None when the day already looks complete."""
+    calories, target = progress
+    if target <= 0:
+        return (
+            "🌙 סיכום יום — הוספת הכל?",
+            "לפני שישנים — האם סיימת לרשום את כל הארוחות של היום?",
+        )
+    if calories >= target * EVENING_DONE_RATIO:
+        return None
+    if calories <= 0:
+        return (
+            "🌙 עוד לא נרשם כלום היום",
+            "לפני שהיום נגמר — הוסף את מה שאכלת, זה לוקח רגע.",
+        )
+    return (
+        "🌙 שכחת משהו?",
+        f"נרשמו {round(calories)} מתוך {round(target)} קלוריות להיום — חסר משהו ביומן?",
+    )
+
+
 def _reached_water_goal_today(db: Session, user_id: str) -> bool:
     """Return True if the user has reached their daily water goal today."""
     import datetime
@@ -283,25 +341,19 @@ def cron_water_reminder(db: Session = Depends(get_db)) -> dict[str, int]:
 
 @router.get("/cron/evening-reminder", dependencies=[Depends(_require_cron)])
 def cron_evening_reminder(db: Session = Depends(get_db)) -> dict[str, int]:
-    """20:00 IL — evening nudge to complete the daily journal."""
+    """20:00 IL — evening nudge, skipped when the day already looks logged."""
     subs = db.query(PushSubscription).all()
     sent = failed = skipped = 0
     for sub in subs:
-        # Only remind users who have started tracking (have at least some history)
-        has_tracker = (
-            db.query(UserData)
-            .filter(UserData.user_id == sub.user_id, UserData.key == "tracker")
-            .first()
-        )
-        if not has_tracker:
+        # Only remind users who have started tracking, and only when the day
+        # does not already look logged.
+        progress = _today_progress(db, sub.user_id)
+        message = evening_reminder_message(progress) if progress is not None else None
+        if message is None:
             skipped += 1
             continue
-        ok = _send_push(
-            sub,
-            title="🌙 סיכום יום — הוספת הכל?",
-            body="לפני שישנים — האם סיימת לרשום את כל הארוחות של היום?",
-            tag="evening-reminder",
-        )
+        title, body = message
+        ok = _send_push(sub, title=title, body=body, tag="evening-reminder")
         if ok:
             sent += 1
         else:
