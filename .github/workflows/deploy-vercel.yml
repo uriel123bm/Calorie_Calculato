@@ -40,7 +40,7 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
 
       - name: Install uv (required for FastAPI backend build)
-        uses: astral-sh/setup-uv@v4
+        uses: astral-sh/setup-uv@v7
 
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
