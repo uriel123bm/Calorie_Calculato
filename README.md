@@ -34,7 +34,7 @@ nutrition values per 100 g and calculates totals for the whole recipe, per
 Resolution order in `backend/app/services/nutrition_lookup.py`:
 
 1. **Local Hebrew dataset** (`backend/app/data/hebrew_ingredients.json`,
-   ~200 common Israeli kitchen ingredients) — confidence 0.85–0.95.
+   ~200 common Israeli kitchen ingredients plus ~300 Israeli packaged products imported from Open Food Facts) — confidence 0.85–0.95.
 2. **Open Food Facts** public search API — confidence 0.7.
 3. **AI fallback** via OpenAI (`gpt-4o-mini`, JSON mode) — confidence 0.5.
 
