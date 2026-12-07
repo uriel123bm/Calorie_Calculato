@@ -26,6 +26,7 @@ from app.api.routes.auth import get_current_user
 from app.core.config import settings
 from app.db.database import get_db
 from app.db.models import PushSubscription, User, UserData
+from app.services.weekly_summary import DEFAULT_PROTEIN_TARGET, build_weekly_summary
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +53,39 @@ def _require_cron(x_cron_secret: Annotated[str | None, Header()] = None) -> None
         return  # secret not configured → open in dev
     if x_cron_secret != settings.cron_secret:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid cron secret")
+
+
+def _bucket_json(db: Session, user_id: str, key: str):
+    row = db.query(UserData).filter(UserData.user_id == user_id, UserData.key == key).first()
+    if not row:
+        return None
+    try:
+        return json.loads(row.value_json)
+    except Exception:
+        return None
+
+
+def weekly_summary_message(db: Session, user_id: str) -> tuple[str, str]:
+    """Build the Sunday recap for one user from their synced history."""
+    import datetime
+
+    tracker = _bucket_json(db, user_id, "tracker")
+    settings_blob = _bucket_json(db, user_id, "settings")
+    protein = DEFAULT_PROTEIN_TARGET
+    if isinstance(settings_blob, dict) and isinstance(settings_blob.get("macroTargets"), dict):
+        value = settings_blob["macroTargets"].get("protein")
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0:
+            protein = float(value)
+    fallback = 0.0
+    if isinstance(tracker, dict) and isinstance(tracker.get("targetCalories"), (int, float)):
+        fallback = max(0.0, float(tracker["targetCalories"]))
+    return build_weekly_summary(
+        _bucket_json(db, user_id, "history"),
+        tracker,
+        datetime.date.today(),
+        fallback_target=fallback,
+        protein_target=protein,
+    )
 
 
 def _has_entries_today(db: Session, user_id: str) -> bool:
@@ -367,11 +401,8 @@ def cron_weekly_summary(db: Session = Depends(get_db)) -> dict[str, int]:
     subs = db.query(PushSubscription).all()
     sent = failed = 0
     for sub in subs:
-        ok = _send_push(
-            sub,
-            title="📊 סיכום שבועי",
-            body="בוא לראות איך היה השבוע שלך — מעקב קלוריות, ויטמינים ועוד.",
-        )
+        title, body = weekly_summary_message(db, sub.user_id)
+        ok = _send_push(sub, title=title, body=body, tag="weekly-summary")
         if ok:
             sent += 1
         else:
