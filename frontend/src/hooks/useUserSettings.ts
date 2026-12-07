@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { schedulePush, subscribeSyncRefreshed } from "../services/sync";
 import { COACH_GOAL_APPLIED_EVENT } from "../utils/applyCoachGoal";
+import { parseReminderTimes, type ReminderTimes } from "../utils/reminderTimes";
 import type { ThemeMode } from "./useDarkMode";
 
 export interface MacroTargets {
@@ -18,6 +19,7 @@ export const DEFAULT_MACRO_TARGETS: MacroTargets = {
 export interface UserSettings {
   theme?: ThemeMode;
   macroTargets?: MacroTargets;
+  reminderTimes?: ReminderTimes;
 }
 
 const SETTINGS_KEY = "app:settings:v1";
@@ -33,9 +35,11 @@ function loadSettings(): UserSettings {
       mt && typeof mt.protein === "number" && typeof mt.carbs === "number" && typeof mt.fat === "number"
         ? { protein: mt.protein, carbs: mt.carbs, fat: mt.fat }
         : undefined;
+    const reminderTimes = parseReminderTimes(parsed.reminderTimes);
     return {
       theme: (theme === "dark" || theme === "light" || theme === "system") ? theme : undefined,
       macroTargets,
+      reminderTimes: Object.keys(reminderTimes).length > 0 ? reminderTimes : undefined,
     };
   } catch {
     return {};
