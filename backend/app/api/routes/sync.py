@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 from app.api.routes.auth import get_current_user
 from app.db.database import get_db
 from app.db.models import User, UserData
+from app.services.reminders import sanitize_reminder_times
 
 router = APIRouter(prefix="/sync", tags=["sync"])
 
@@ -272,6 +273,9 @@ def _coerce_settings(value: Any) -> dict[str, Any] | None:
             for v in macros.values()
         ):
             cleaned["macroTargets"] = macros
+    reminder_times = sanitize_reminder_times(value.get("reminderTimes"))
+    if reminder_times:
+        cleaned["reminderTimes"] = reminder_times
     return cleaned if cleaned else None
 
 
