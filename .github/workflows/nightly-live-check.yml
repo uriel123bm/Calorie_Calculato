@@ -1,0 +1,22 @@
+# Nightly check that the live site still works (app shell, backend health,
+# ingredient lookup, login endpoint). A failing run emails the repo owner
+# through normal GitHub Actions notifications.
+name: Nightly Live Check
+
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  live-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Unit tests for the checker
+        run: node --test scripts/live-check.test.mjs
+      - name: Check the live site
+        run: node scripts/live-check.mjs
