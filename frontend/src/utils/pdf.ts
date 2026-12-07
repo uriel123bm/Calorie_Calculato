@@ -1,17 +1,23 @@
-import html2canvas from "html2canvas";
-import { jsPDF } from "jspdf";
-
 /**
  * Render a DOM node into a multi-page PDF.
  *
  * Hebrew/RTL fonts are notoriously hard to embed in jsPDF; rasterizing the
  * already-rendered DOM with html2canvas sidesteps this and yields perfect
  * Hebrew rendering exactly as it appears on screen.
+ *
+ * html2canvas + jsPDF together are ~1 MB of minified JS. They are loaded
+ * dynamically on first export so they stay out of the initial bundle and
+ * only download when the user actually clicks "ייצוא ל-PDF".
  */
 export async function exportNodeToPdf(
   node: HTMLElement,
   filename: string
 ): Promise<void> {
+  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+    import("html2canvas"),
+    import("jspdf"),
+  ]);
+
   const canvas = await html2canvas(node, {
     backgroundColor: "#ffffff",
     scale: 2,
