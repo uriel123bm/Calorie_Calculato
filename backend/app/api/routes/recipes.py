@@ -9,7 +9,7 @@ from app.models.recipe import (
     RecipeCalcRequest,
     RecipeCalcResponse,
 )
-from app.services import calculator, unit_converter
+from app.services import calculator, densities, unit_converter
 
 
 router = APIRouter(prefix="/recipe", tags=["recipe"])
@@ -27,8 +27,15 @@ def calculate_recipe(payload: RecipeCalcRequest) -> RecipeCalcResponse:
     total_grams = 0.0
 
     for ing in payload.ingredients:
+        # Prefer the density the client echoed back from /ingredients/analyze;
+        # otherwise resolve it by ingredient name from the local table.
+        density = (
+            ing.density_g_per_ml
+            if ing.density_g_per_ml and ing.density_g_per_ml > 0
+            else densities.density_for(ing.name)
+        )
         try:
-            grams = unit_converter.to_grams(ing.quantity, ing.unit, ing.unit_weight_g)
+            grams = unit_converter.to_grams(ing.quantity, ing.unit, ing.unit_weight_g, density)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
