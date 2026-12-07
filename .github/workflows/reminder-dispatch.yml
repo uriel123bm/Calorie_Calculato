@@ -1,0 +1,29 @@
+# Hourly trigger for reminders at the time each user picked in settings.
+# Users who never picked a time keep the fixed daily crons in vercel.json.
+#
+# Needs the repo secret CRON_SECRET (same value as the backend CRON_SECRET)
+# when the backend has one configured. Without it the run only prints a warning.
+name: Reminder Dispatch
+
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the dispatch endpoint
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          code=$(curl -sS -o /tmp/out.txt -w "%{http_code}" \
+            -H "X-Cron-Secret: ${CRON_SECRET}" \
+            https://calorie-calculato.vercel.app/_/backend/push/cron/dispatch)
+          cat /tmp/out.txt; echo
+          if [ "$code" = "401" ]; then
+            echo "::warning::dispatch rejected (401). Add the CRON_SECRET repo secret."
+            exit 0
+          fi
+          [ "$code" = "200" ] || { echo "dispatch returned $code"; exit 1; }
