@@ -1,27 +1,49 @@
-# מחשבון קלוריות למתכונים
+# מחשבון קלוריות ומעקב תזונה יומי
 
-A single-page Hebrew/RTL recipe calorie calculator. Users enter ingredient
-name + quantity + unit, and the system **automatically detects** nutrition
-values per 100 g and calculates totals for the whole recipe, per 100 g, and
-per serving.
+A Hebrew/RTL nutrition app: a **daily calorie tracker** with a personal plan,
+plus a **recipe calorie calculator**. Users sign in, track meals, water,
+steps and vitamins through the day, and can analyze any recipe by entering
+ingredient name + quantity + unit — the system **automatically detects**
+nutrition values per 100 g and calculates totals for the whole recipe, per
+100 g, and per serving.
 
-- **Frontend**: React 18 + TypeScript + Vite (RTL Hebrew, Heebo font)
-- **Backend**: FastAPI (Python)
+- **Frontend**: React 18 + TypeScript + Vite (RTL Hebrew, Heebo font), PWA
+  with auto-update prompt, dark mode.
+- **Backend**: FastAPI (Python).
 - **Auth**: JWT access token + httpOnly refresh cookie; user data in SQLite
   (local) or Postgres when `DATABASE_URL` is set (`app/db/database.py`).
+
+## Features
+
+- **Daily tracker** — calories, protein/carbs/fat against a daily target,
+  water, steps and vitamins (`DailyTracker.tsx`).
+- **Personal plan** — Mifflin-St Jeor BMR/TDEE questionnaire that sets the
+  daily calorie target and protein range (`utils/tdeeCalculator.ts`).
+- **Coach** — coach/trainee profiles and invitations
+  (`api/routes/coach.py`).
+- **Journal & progress** — per-day meal journal and progress pages.
+- **Personal products** — save packaged products, barcode scanning
+  (`@zxing/browser`), Open Food Facts lookup.
+- **Recipe calculator** — multi-ingredient recipes with per-100 g and
+  per-serving breakdowns, save/reload recipes, PDF export.
+- **Sync** — server-side sync of user data across devices
+  (`api/routes/sync.py`), plus web-push notifications (`api/routes/push.py`).
 
 ## Auto-detection strategy
 
 Resolution order in `backend/app/services/nutrition_lookup.py`:
 
 1. **Local Hebrew dataset** (`backend/app/data/hebrew_ingredients.json`,
-   ~50 common Israeli kitchen ingredients) — confidence 0.85–0.95.
+   ~200 common Israeli kitchen ingredients) — confidence 0.85–0.95.
 2. **Open Food Facts** public search API — confidence 0.7.
 3. **AI fallback** via OpenAI (`gpt-4o-mini`, JSON mode) — confidence 0.5.
 
 If `OPENAI_API_KEY` is missing the AI tier returns zeros with confidence 0
 (it never crashes), so the app stays usable even without a key as long as
 the ingredient is found in steps 1 or 2.
+
+Results pass through sanity checks (`services/nutrition_sanity.py`) and
+per-product analytics (`services/product_analytics.py`).
 
 ## Project layout
 
@@ -31,26 +53,40 @@ Calorie_Calculator/
 │   ├── app/
 │   │   ├── main.py                    App factory + CORS
 │   │   ├── api/routes/
+│   │   │   ├── auth.py                Sign-up / sign-in / refresh
 │   │   │   ├── ingredients.py         POST /ingredients/analyze
-│   │   │   └── recipes.py             POST /recipe/calculate
+│   │   │   ├── recipes.py             POST /recipe/calculate
+│   │   │   ├── coach.py               Coach/trainee profiles + invitations
+│   │   │   ├── sync.py                Cross-device user-data sync
+│   │   │   └── push.py                Web-push subscriptions
+│   │   ├── db/                        SQLAlchemy models + engine
 │   │   ├── models/                    Pydantic request/response schemas
 │   │   ├── services/
-│   │   │   ├── unit_converter.py      Hebrew unit → grams
+│   │   │   ├── unit_converter.py      Hebrew unit → grams (density-aware)
+│   │   │   ├── densities.py           Per-ingredient density lookup
 │   │   │   ├── nutrition_lookup.py    local JSON + Open Food Facts
+│   │   │   ├── nutrition_sanity.py    Plausibility checks
+│   │   │   ├── product_analytics.py   Per-product stats
 │   │   │   ├── ai_fallback.py         OpenAI-powered estimator
 │   │   │   └── calculator.py          for_quantity / sum / per_100g / per_serving
-│   │   ├── data/hebrew_ingredients.json
+│   │   ├── data/
+│   │   │   ├── hebrew_ingredients.json
+│   │   │   └── ingredient_densities.json
 │   │   └── core/config.py             Settings from .env
+│   ├── tests/                         Pytest suite (API + services)
 │   ├── requirements.txt
 │   └── .env.example
 └── frontend/                          Vite + React + TS
     └── src/
         ├── App.tsx
-        ├── components/                RecipeNameInput, IngredientTable, IngredientRow,
-        │                              NutritionEditor, RecipeSummary, PdfExportButton
-        ├── services/api.ts            axios client
-        ├── utils/pdf.ts               html2canvas + jsPDF (Hebrew-safe)
-        └── styles/App.css             RTL, calculator-style layout
+        ├── components/                DailyTracker, MealsSection, JournalPage,
+        │                              ProgressPage, PersonalPlan*, MyProductsSection,
+        │                              IngredientTable, RecipeSummary, PdfExportButton, ...
+        ├── hooks/                     useDailyTracker, useCoach, usePersonalPlan,
+        │                              useWaterTracker, useVitamins, usePushNotifications, ...
+        ├── services/                  api.ts (axios), sync.ts, coachApi.ts, openFoodFacts.ts
+        ├── utils/                     nutritionMath, tdeeCalculator, goalTips, pdf.ts, ...
+        └── styles/                    RTL, calculator-style layout
 ```
 
 ## Setup
@@ -87,28 +123,34 @@ npm run dev
 # → https://localhost:5173 (self-signed certificate)
 ```
 
-Run frontend tests:
+Or run both together from the repo root:
 
 ```bash
-npm run test
+npm install
+npm run dev        # API + Vite in parallel (concurrently)
 ```
 
 The Vite dev server proxies `/ingredients/*` and `/recipe/*` to
-`http://localhost:8000`, so just run both processes in parallel.
+`http://localhost:8000`.
 
 For production (or to point at a different backend) set
 `VITE_API_BASE=https://your-api.example.com` before `npm run build`.
 
 ## Testing and CI
 
-- Frontend tests run with Vitest (`frontend/src/components/__tests__`).
-- Backend smoke tests run with Pytest (`backend/tests`).
-- GitHub Actions CI runs on pushes/PRs to `main` and fails if build/tests fail.
+- Backend: Pytest suite in `backend/tests/` (API routes, auth, coach, sync,
+  calculator/unit-converter edge cases, nutrition lookup, density).
+- Frontend: Vitest + Testing Library across `frontend/src/**` (components,
+  hooks, services and utils).
+- GitHub Actions CI runs on pushes/PRs to `main` and fails if build/tests
+  fail. The frontend job also runs `npm audit --omit=dev`.
 
 Useful root scripts:
 
 ```bash
-npm run test
+npm run test           # frontend + backend
+npm run test:frontend
+npm run test:backend
 npm run verify:prod
 ```
 
@@ -117,7 +159,7 @@ for critical UI updates.
 
 ## PWA update behavior
 
-The app uses `vite-plugin-pwa` with `autoUpdate` and now shows an in-app prompt
+The app uses `vite-plugin-pwa` with `autoUpdate` and shows an in-app prompt
 when a new service-worker version is ready. Users can click "עדכן עכשיו" to
 refresh into the newest build, reducing stale-cache incidents after deployments.
 
@@ -150,7 +192,7 @@ git push origin v3.5.0
 npm run verify:prod
 ```
 
-4. If verification passes, do a hard refresh in browser (`Ctrl+F5`) and check
+5. If verification passes, do a hard refresh in browser (`Ctrl+F5`) and check
 the home tracker plus manual-add flow.
 
 ### Vercel environment variables (Production)
@@ -188,6 +230,9 @@ When DSN is missing, Sentry is disabled automatically.
 
 ## API
 
+The full interactive API reference lives at `/docs` on a running backend
+(Swagger UI). The two core nutrition endpoints:
+
 ### `POST /ingredients/analyze`
 
 Request:
@@ -218,9 +263,15 @@ values so manual corrections in the UI are honored.
 
 ## Supported units
 
-`גרם`, `מ"ל`, `כף` (15 g), `כפית` (5 g), `כוס` (240 g), `יחידה` (per-ingredient
-weight from the dataset, default 100 g). All units are internally
-converted to grams before nutrition calculation:
+`גרם`, `קילוגרם`, `מ"ל`, `ליטר`, `כף` (15 mL), `כפית` (5 mL), `כוס` (240 mL),
+`יחידה` (per-ingredient weight from the dataset, default 100 g).
+
+Volume-based units (`מ"ל`, `ליטר`, `כף`, `כפית`, `כוס`) are converted through
+their millilitre equivalent and multiplied by the ingredient's density
+(`data/ingredient_densities.json`) when one is known — e.g. a cup of flour
+counts ≈125 g, not 240 g. Without a known density they keep the water-like
+assumption of ~1 g/mL. All units are internally converted to grams before
+nutrition calculation:
 
 ```
 nutrition_for_quantity = nutrition_per_100g × quantity_in_grams ÷ 100
