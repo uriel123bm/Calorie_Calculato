@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { DailyTracker } from "../DailyTracker";
 import type { DailyTrackerState } from "../../types";
 
@@ -73,5 +73,54 @@ describe("DailyTracker", () => {
     expect(screen.getByRole("button", { name: "טונה" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "אורז" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "יוגורט" })).not.toBeInTheDocument();
+  });
+  describe("copy last logged day", () => {
+    const e = (id: string, name: string) => ({
+      id,
+      name,
+      calories: 100,
+      protein: 1,
+      carbohydrates: 2,
+      fat: 3,
+      addedAt: 1,
+      mealType: "breakfast" as const,
+    });
+    const history = [
+      { date: "2026-04-27", targetCalories: 2200, entries: [e("a", "לחם"), e("b", "ביצה")] },
+    ];
+
+    it("copies every meal from yesterday into today with one tap", () => {
+      const addEntry = vi.fn();
+      render(
+        <DailyTracker
+          state={{ date: "2026-04-28", targetCalories: 2200, entries: [] }}
+          history={history}
+          streak={0}
+          setTarget={() => {}}
+          addEntry={addEntry}
+          removeEntry={() => {}}
+          resetDay={() => {}}
+        />
+      );
+      fireEvent.click(screen.getByRole("button", { name: "העתק מאתמול (2)" }));
+      expect(addEntry).toHaveBeenCalledTimes(2);
+      expect(addEntry.mock.calls[0][0]).toMatchObject({ name: "לחם", calories: 100, mealType: "breakfast" });
+      expect(addEntry.mock.calls[1][0]).toMatchObject({ name: "ביצה" });
+    });
+
+    it("is hidden once today already has meals", () => {
+      render(
+        <DailyTracker
+          state={{ date: "2026-04-28", targetCalories: 2200, entries: [e("t", "קפה")] }}
+          history={history}
+          streak={0}
+          setTarget={() => {}}
+          addEntry={() => {}}
+          removeEntry={() => {}}
+          resetDay={() => {}}
+        />
+      );
+      expect(screen.queryByRole("button", { name: /העתק מאתמול/ })).not.toBeInTheDocument();
+    });
   });
 });
