@@ -1,0 +1,63 @@
+# One-click release. Run it from the Actions tab (Run workflow) after the
+# changes you want are merged to main. It bumps the version, commits it to
+# main, tags it, creates a GitHub Release and deploys to Vercel Production.
+#
+# Nothing deploys on its own: this only runs when someone clicks the button.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump"
+        required: true
+        default: patch
+        type: choice
+        options: [patch, minor, major]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  bump-and-tag:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    outputs:
+      tag: ${{ steps.bump.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test the bump script
+        run: node --test scripts/bump-version.test.mjs
+      - name: Bump version
+        id: bump
+        run: |
+          v=$(node scripts/bump-version.mjs "${{ inputs.bump }}")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "tag=v$v" >> "$GITHUB_OUTPUT"
+      - name: Commit, tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/package.json frontend/package-lock.json
+          git commit -m "chore: bump version to ${{ steps.bump.outputs.version }}"
+          git tag "${{ steps.bump.outputs.tag }}"
+          git push origin HEAD:main "${{ steps.bump.outputs.tag }}"
+          gh release create "${{ steps.bump.outputs.tag }}" --target main --generate-notes
+
+  deploy:
+    needs: bump-and-tag
+    # Tags pushed with the built-in token do not trigger other workflows,
+    # so the deploy is called directly from here.
+    uses: ./.github/workflows/deploy-vercel.yml
+    with:
+      ref: ${{ needs.bump-and-tag.outputs.tag }}
+    secrets: inherit
