@@ -1,7 +1,10 @@
 """Convert user-supplied quantities (in Hebrew units) to grams.
 
-The conversions assume water-like density for volumetric units (`מ"ל`, `כף`,
-`כפית`, `כוס`). Millilitre quantities are treated as mass in grams at ~1 g/mL.
+Volume-based units (`מ"ל`, `ליטר`, `כף`, `כפית`, `כוס`) are converted through
+their millilitre-equivalent and multiplied by the ingredient's density (g/mL)
+when one is known (see ``app/services/densities.py``). Without a known density
+they keep the legacy water-like assumption of ~1 g/mL, so behaviour for
+unmapped ingredients is unchanged.
 
 For ``יחידה`` the gram weight comes from ``unit_weight_g`` in the **local**
 ingredient dataset. **Keep it aligned with how users measure the same portion in
@@ -15,7 +18,8 @@ from typing import Optional
 
 
 # Conversion table: 1 <unit> = X grams.
-# Volume-based units assume water density (1 g / mL).
+# Volume-based units assume water density (1 g / mL) unless a per-ingredient
+# density is supplied via ``density_g_per_ml``.
 _UNIT_TO_GRAMS: dict[str, float] = {
     "גרם": 1.0,
     "קילוגרם": 1000.0,
@@ -26,6 +30,9 @@ _UNIT_TO_GRAMS: dict[str, float] = {
     "כוס": 240.0,
 }
 
+# Units whose gram conversion is volume-based and therefore density-aware.
+_VOLUME_UNITS: frozenset = frozenset({"מ\"ל", "ליטר", "כף", "כפית", "כוס"})
+
 
 DEFAULT_UNIT_WEIGHT_G = 100.0
 
@@ -34,6 +41,7 @@ def to_grams(
     quantity: float,
     unit: str,
     unit_weight_g: Optional[float] = None,
+    density_g_per_ml: Optional[float] = None,
 ) -> float:
     """Convert ``quantity`` of ``unit`` to grams.
 
@@ -43,6 +51,10 @@ def to_grams(
         unit_weight_g: Required when ``unit == "יחידה"`` to express the gram
             weight of a single piece of the ingredient. If not provided, falls
             back to ``DEFAULT_UNIT_WEIGHT_G``.
+        density_g_per_ml: Optional ingredient density in g/mL. Applied only to
+            volume-based units (`מ"ל`, `ליטר`, `כף`, `כפית`, `כוס`); mass units
+            and ``יחידה`` ignore it. Missing or non-positive values keep the
+            water assumption (~1 g/mL).
 
     Raises:
         ValueError: If ``quantity`` is not positive or ``unit`` is unknown.
@@ -61,7 +73,10 @@ def to_grams(
     if factor is None:
         raise ValueError(f"Unsupported unit: {unit!r}")
 
-    return quantity * factor
+    grams = quantity * factor
+    if normalized in _VOLUME_UNITS and density_g_per_ml and density_g_per_ml > 0:
+        grams = grams * density_g_per_ml
+    return grams
 
 
 SUPPORTED_UNITS: tuple[str, ...] = (
