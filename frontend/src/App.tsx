@@ -29,6 +29,7 @@ import { useOnlineStatus } from "./hooks/useOnlineStatus";
 import { useIngredientRows } from "./hooks/useIngredientRows";
 import { useSavedRecipes } from "./hooks/useSavedRecipes";
 import { useUserProducts } from "./hooks/useUserProducts";
+import { useAutoLearnProducts } from "./hooks/useAutoLearnProducts";
 import type { IngredientRowState, NutritionPer100g } from "./types";
 import type { PersonalPlanAnswers, PersonalPlanResult } from "./types/personalPlan";
 import { applyPersonalPlanToApp } from "./utils/applyPersonalPlan";
@@ -161,6 +162,12 @@ function AppShell({
   }, [pushToast]);
   const savedRecipes  = useSavedRecipes(userId);
   const userProducts  = useUserProducts(userId);
+  const autoLearn = useAutoLearnProducts({
+    rows: recipe.rows,
+    products: userProducts.products,
+    addProduct: userProducts.addProduct,
+    deleteProduct: userProducts.deleteProduct,
+  });
   const body          = useBodyMetrics(userId);
   const personalPlan  = usePersonalPlan(userId);
   const online        = useOnlineStatus();
@@ -769,6 +776,7 @@ function AppShell({
                   onAnalyzeRow={(id) => { recipe.analyzeRow(id); setTimeout(refreshRecent, 1500); }}
                   onNutritionEdit={recipe.handleNutritionEdit}
                   onSubmitLastRow={recipe.addRow}
+                  personalProducts={userProducts.products}
                   nameSuggestions={nameSuggestions}
                   hint='ביחידת "יחידה" הזינו משקל טיפוסי ליחידה (למשל ביצה ~55 גרם). עמודת הקלוריות מסכמת לפי הכמות בשורה. לעריכת ערכים ל-100 גרם — כפתור ▼ בשורה.'
                 />
@@ -845,6 +853,17 @@ function AppShell({
                 </span>
                 שורת מצרך נמחקה.
                 <button type="button" className="ghost undo-inline-btn" onClick={handleUndoRemoveRow}>
+                  בטל
+                </button>
+              </div>
+            )}
+            {autoLearn.learned && (
+              <div className="save-success-banner" role="status">
+                <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
+                  auto_awesome
+                </span>
+                שמרתי את הערכים שלך עבור "{autoLearn.learned.name}" (ל-100 גרם). בפעם הבאה זה יתמלא מיד.
+                <button type="button" className="ghost undo-inline-btn" onClick={autoLearn.undo}>
                   בטל
                 </button>
               </div>
