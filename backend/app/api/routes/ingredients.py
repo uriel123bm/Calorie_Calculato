@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException
 
 from app.models.ingredient import AnalyzeRequest, AnalyzeResponse, NutritionPer100g
-from app.services import ai_fallback, calculator, nutrition_lookup, unit_converter
+from app.services import ai_fallback, calculator, densities, nutrition_lookup, unit_converter
 
 
 router = APIRouter(prefix="/ingredients", tags=["ingredients"])
@@ -37,8 +37,13 @@ async def analyze_ingredient(payload: AnalyzeRequest) -> AnalyzeResponse:
         unit_weight_g = result.unit_weight_g
         needs_confirmation = result.needs_confirmation
 
+    # Volume-based units (כף/כפית/כוס/מ"ל/ליטר) convert through the
+    # ingredient's density when known, so a cup of flour weighs ~125 g, not
+    # ~240 g of water.
+    density = densities.density_for(matched_name or "") or densities.density_for(name)
+
     try:
-        grams = unit_converter.to_grams(payload.quantity, payload.unit, unit_weight_g)
+        grams = unit_converter.to_grams(payload.quantity, payload.unit, unit_weight_g, density)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -55,5 +60,6 @@ async def analyze_ingredient(payload: AnalyzeRequest) -> AnalyzeResponse:
         source=source,
         matched_name=matched_name,
         needs_confirmation=needs_confirmation,
-        unit_weight_g=unit_weight_g
+        unit_weight_g=unit_weight_g,
+        density_g_per_ml=density,
     )

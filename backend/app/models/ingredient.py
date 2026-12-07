@@ -51,3 +51,7 @@ class AnalyzeResponse(BaseModel):
         None,
         description="Grams per יחידה when known from local dataset (optional).",
     )
+    density_g_per_ml: Optional[float] = Field(
+        None,
+        description="Ingredient density (g/mL) used for volume-based units, when known.",
+    )
