@@ -2770,6 +2770,4304 @@
         "fat": 49.0,
         "sodium": 6.0
       }
+    },
+    {
+      "name": "חלב טרי 3% - חלב מפוסטר על הומוגני 3% שומן",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 60.0,
+        "protein": 3.3,
+        "carbohydrates": 5.0,
+        "sugar": 5.0,
+        "fat": 3.0,
+        "sodium": 50.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290004131074"
+    },
+    {
+      "name": "קורנפלקס של אלופים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 375.0,
+        "protein": 7.0,
+        "carbohydrates": 83.3,
+        "sugar": 7.0,
+        "fat": 0.9,
+        "sodium": 375.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112494351"
+    },
+    {
+      "name": "לבנה טמרה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 155.0,
+        "protein": 12.0,
+        "carbohydrates": 2.0,
+        "sugar": 0.0,
+        "fat": 11.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290003075102"
+    },
+    {
+      "name": "קליק ביסקוויט (אריזה אדומה)",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 520.0,
+        "protein": 9.0,
+        "carbohydrates": 64.8,
+        "sugar": 48.0,
+        "fat": 25.0,
+        "sodium": 125.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112494221"
+    },
+    {
+      "name": "חלב מועשר",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 60.0,
+        "protein": 3.4,
+        "carbohydrates": 4.9,
+        "sugar": 4.9,
+        "fat": 3.0,
+        "sodium": 41.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290107932080"
+    },
+    {
+      "name": "ברנפלקס אקסטרה חלבון",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 348.0,
+        "protein": 20.0,
+        "carbohydrates": 62.3,
+        "sugar": 1.3,
+        "fat": 2.4,
+        "sodium": 0.3
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112491701"
+    },
+    {
+      "name": "יוגורט ביו 3%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 64.0,
+        "protein": 5.3,
+        "carbohydrates": 4.0,
+        "sugar": 4.0,
+        "fat": 3.0,
+        "sodium": 50.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000057149"
+    },
+    {
+      "name": "חומוס מסעדה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 185.0,
+        "protein": 7.9,
+        "carbohydrates": 14.0,
+        "sugar": 0.6,
+        "fat": 10.8,
+        "sodium": 395.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290106576537"
+    },
+    {
+      "name": "עד חצות, עלית",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 483.0,
+        "protein": 7.0,
+        "carbohydrates": 60.0,
+        "sugar": 41.9,
+        "fat": 23.0,
+        "sodium": 155.7
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000181103"
+    },
+    {
+      "name": "ביסקוויט פתי בר",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 461.5,
+        "protein": 6.8,
+        "carbohydrates": 76.5,
+        "sugar": 21.8,
+        "fat": 14.1,
+        "sodium": 290.6
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000074184"
+    },
+    {
+      "name": "משקה חלבון 1.5% בטעם וניל, טובה (Tova)",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 65.0,
+        "protein": 7.2,
+        "carbohydrates": 5.4,
+        "sugar": 5.0,
+        "fat": 1.5,
+        "sodium": 51.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290110568276"
+    },
+    {
+      "name": "משקה סויה בטעם וניל",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 50.0,
+        "protein": 3.3,
+        "carbohydrates": 5.0,
+        "sugar": 4.8,
+        "fat": 1.6,
+        "sodium": 50.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290004125585"
+    },
+    {
+      "name": "חלב טרי מהגולן",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 60.0,
+        "protein": 3.3,
+        "carbohydrates": 5.0,
+        "sugar": 5.0,
+        "fat": 3.0,
+        "sodium": 40.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000522319"
+    },
+    {
+      "name": "ממרח חרדל צהוב",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 80.0,
+        "protein": 4.0,
+        "carbohydrates": 4.5,
+        "sugar": 1.1,
+        "fat": 4.3,
+        "sodium": 1184.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290003450602"
+    },
+    {
+      "name": "משקה קפה עם חלבון",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 63.0,
+        "protein": 7.2,
+        "carbohydrates": 5.1,
+        "sugar": 5.0,
+        "fat": 1.5,
+        "sodium": 67.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290107954976"
+    },
+    {
+      "name": "משקה שקדים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 38.0,
+        "protein": 1.0,
+        "carbohydrates": 3.5,
+        "sugar": 3.2,
+        "fat": 2.0,
+        "sodium": 40.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290014760141"
+    },
+    {
+      "name": "יוגורט חלבון וסיבים תזונתיים 2% שומן",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 82.0,
+        "protein": 12.5,
+        "carbohydrates": 2.2,
+        "sugar": 2.2,
+        "fat": 2.0,
+        "sodium": 40.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290102399796"
+    },
+    {
+      "name": "חמאת בוטנים עם שברי בוטנים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 622.0,
+        "protein": 26.0,
+        "carbohydrates": 13.0,
+        "sugar": 9.2,
+        "fat": 50.0,
+        "sodium": 328.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "0037600309424"
+    },
+    {
+      "name": "Go בטעם בננה קרמל",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 55.0,
+        "protein": 10.0,
+        "carbohydrates": 3.7,
+        "sugar": 3.2,
+        "fat": 0.0,
+        "sodium": 30.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290110328627"
+    },
+    {
+      "name": "יוגורט דנונה פרו בטעם תות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 65.0,
+        "protein": 10.0,
+        "carbohydrates": 5.6,
+        "sugar": 5.6,
+        "fat": 0.0,
+        "sodium": 33.5
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290110566975"
+    },
+    {
+      "name": "סבבה בוטנים קלויים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 461.0,
+        "protein": 16.1,
+        "carbohydrates": 43.0,
+        "sugar": 12.9,
+        "fat": 24.0,
+        "sodium": 369.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290010117970"
+    },
+    {
+      "name": "קוטג' 5% By תנובה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 95.0,
+        "protein": 11.0,
+        "carbohydrates": 1.5,
+        "sugar": 1.5,
+        "fat": 5.0,
+        "sodium": 233.3
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000041445"
+    },
+    {
+      "name": "בטעם וניל Go יוגורט",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 61.5,
+        "protein": 10.0,
+        "carbohydrates": 3.1,
+        "sugar": 2.7,
+        "fat": 1.0,
+        "sodium": 30.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290116932484"
+    },
+    {
+      "name": "אבקת מרק פטריות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 383.0,
+        "protein": 12.8,
+        "carbohydrates": 70.0,
+        "sugar": 9.2,
+        "fat": 3.9,
+        "sodium": 2474.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112492982"
+    },
+    {
+      "name": "גבינת עמק",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 344.0,
+        "protein": 23.0,
+        "carbohydrates": 0.0,
+        "sugar": 0.0,
+        "fat": 28.0,
+        "sodium": 640.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290004122270"
+    },
+    {
+      "name": "Instant Tomato Soup With Croutons מרק עגבניות עם קרוטונים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 405.0,
+        "protein": 9.5,
+        "carbohydrates": 65.6,
+        "sugar": 0.0,
+        "fat": 11.6,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000169538"
+    },
+    {
+      "name": "ציטוס שמנת בצל",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 553.0,
+        "protein": 5.7,
+        "carbohydrates": 56.0,
+        "sugar": 0.0,
+        "fat": 33.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112346087"
+    },
+    {
+      "name": "גבינת שמנת עם זיתים ירוקים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 237.0,
+        "protein": 3.8,
+        "carbohydrates": 2.8,
+        "sugar": 2.4,
+        "fat": 23.0,
+        "sodium": 476.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290004129118"
+    },
+    {
+      "name": "גרנולה מייפל פקאן",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 451.0,
+        "protein": 10.4,
+        "carbohydrates": 55.2,
+        "sugar": 15.6,
+        "fat": 19.7,
+        "sodium": 8.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290106771161"
+    },
+    {
+      "name": "לחמית חיטה מלאה ושיפון",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 410.5,
+        "protein": 13.7,
+        "carbohydrates": 64.2,
+        "sugar": 0.0,
+        "fat": 7.4,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290006983176"
+    },
+    {
+      "name": "יוגורט קרם לימום",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 55.5,
+        "protein": 10.0,
+        "carbohydrates": 3.4,
+        "sugar": 0.0,
+        "fat": 0.0,
+        "sodium": 77.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290119384242"
+    },
+    {
+      "name": "כבד דג שיבוט",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 596.0,
+        "protein": 4.6,
+        "carbohydrates": 0.0,
+        "sugar": 0.0,
+        "fat": 64.0,
+        "sodium": 400.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "4751017403419"
+    },
+    {
+      "name": "טונה בהירה בשמן",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 194.0,
+        "protein": 26.0,
+        "carbohydrates": 0.0,
+        "sugar": 0.0,
+        "fat": 10.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290005287206"
+    },
+    {
+      "name": "חטיף במילוי רך עם קוקוס בציפוי בטעם שוקולד חלב",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 487.0,
+        "protein": 3.8,
+        "carbohydrates": 59.6,
+        "sugar": 48.1,
+        "fat": 25.7,
+        "sodium": 103.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "5000159561976"
+    },
+    {
+      "name": "קוקוקס ואננס השלגון המקורי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 120.0,
+        "protein": 0.0,
+        "carbohydrates": 24.0,
+        "sugar": 17.4,
+        "fat": 2.3,
+        "sodium": 4.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290019293606"
+    },
+    {
+      "name": "ערגליות מיני'ס",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 415.0,
+        "protein": 4.0,
+        "carbohydrates": 71.5,
+        "sugar": 39.0,
+        "fat": 12.6,
+        "sodium": 40.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290118422723"
+    },
+    {
+      "name": "נתחי טונה בהירה במי מלח",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 94.0,
+        "protein": 22.0,
+        "carbohydrates": 0.0,
+        "sugar": 0.0,
+        "fat": 0.6,
+        "sodium": 180.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290002603016"
+    },
+    {
+      "name": "במבה ביסלי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 520.0,
+        "protein": 13.6,
+        "carbohydrates": 58.0,
+        "sugar": 2.1,
+        "fat": 26.0,
+        "sodium": 390.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290118426202"
+    },
+    {
+      "name": "תפוצ׳יפס בטעם טבעי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 548.0,
+        "protein": 6.0,
+        "carbohydrates": 54.0,
+        "sugar": 0.0,
+        "fat": 34.6,
+        "sodium": 393.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290008745239"
+    },
+    {
+      "name": "אלטרנטיב שיבולת שועל עם אגוזי לוז",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 54.0,
+        "protein": 1.1,
+        "carbohydrates": 5.0,
+        "sugar": 3.0,
+        "fat": 3.0,
+        "sodium": 40.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290110327514"
+    },
+    {
+      "name": "דוריטוס חמוץ חריף",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 528.0,
+        "protein": 8.2,
+        "carbohydrates": 63.0,
+        "sugar": 1.4,
+        "fat": 27.0,
+        "sodium": 379.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290100850916"
+    },
+    {
+      "name": "יוגורט ביו שטראוס 3 אחו",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 70.0,
+        "protein": 5.2,
+        "carbohydrates": 4.5,
+        "sugar": 0.0,
+        "fat": 3.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000408316"
+    },
+    {
+      "name": "עגבניות חתוכות דק במיץ עגבניות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 24.0,
+        "protein": 1.2,
+        "carbohydrates": 4.0,
+        "sugar": 3.2,
+        "fat": 0.0,
+        "sodium": 80.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290015150200"
+    },
+    {
+      "name": "קליק חום לבן",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 513.8,
+        "protein": 8.2,
+        "carbohydrates": 63.5,
+        "sugar": 47.5,
+        "fat": 25.2,
+        "sodium": 127.7
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112494283"
+    },
+    {
+      "name": "יוגורט דנונה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 70.0,
+        "protein": 5.3,
+        "carbohydrates": 4.5,
+        "sugar": 4.5,
+        "fat": 3.0,
+        "sodium": 48.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290006498052"
+    },
+    {
+      "name": "קנור אבקת מרק עוף",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 7.8,
+        "protein": 0.3,
+        "carbohydrates": 1.6,
+        "sugar": 0.3,
+        "fat": 0.1,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000112619"
+    },
+    {
+      "name": "קורנפלקס",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 394.0,
+        "protein": 8.1,
+        "carbohydrates": 85.0,
+        "sugar": 9.0,
+        "fat": 1.8,
+        "sodium": 344.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290016733532"
+    },
+    {
+      "name": "גרנולה Protein",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 431.0,
+        "protein": 23.7,
+        "carbohydrates": 51.3,
+        "sugar": 9.0,
+        "fat": 12.7,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112497994"
+    },
+    {
+      "name": "סימפוניה במרקם שמנת 5%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 108.0,
+        "protein": 9.8,
+        "carbohydrates": 4.6,
+        "sugar": 4.5,
+        "fat": 5.0,
+        "sodium": 376.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290004584351"
+    },
+    {
+      "name": "פתית שיפון",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 100.0,
+        "protein": 3.0,
+        "carbohydrates": 16.0,
+        "sugar": 0.5,
+        "fat": 1.5,
+        "sodium": 1.5
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290100240656"
+    },
+    {
+      "name": "טחינה אורגנית משומשום מלא",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 634.0,
+        "protein": 22.0,
+        "carbohydrates": 3.0,
+        "sugar": 0.0,
+        "fat": 56.0,
+        "sodium": 10.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7296073530381"
+    },
+    {
+      "name": "אורז לבן ארוך",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 347.0,
+        "protein": 7.0,
+        "carbohydrates": 78.3,
+        "sugar": 0.0,
+        "fat": 0.6,
+        "sodium": 5.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290012004506"
+    },
+    {
+      "name": "משקה חלבון - שוקולד אגוזים (0% שומן)",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 40.0,
+        "protein": 7.2,
+        "carbohydrates": 2.1,
+        "sugar": 1.7,
+        "fat": 0.0,
+        "sodium": 46.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290110577261"
+    },
+    {
+      "name": "פיצה מרגריטה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 238.0,
+        "protein": 10.0,
+        "carbohydrates": 34.8,
+        "sugar": 0.0,
+        "fat": 6.5,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290018091708"
+    },
+    {
+      "name": "חטיף תמרים ושברי בוטנים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 396.0,
+        "protein": 9.6,
+        "carbohydrates": 45.2,
+        "sugar": 37.2,
+        "fat": 18.0,
+        "sodium": 5.2
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290105431516"
+    },
+    {
+      "name": "יוגורט מתיקות מעודנת Bio 2%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 63.0,
+        "protein": 4.4,
+        "carbohydrates": 4.8,
+        "sugar": 4.6,
+        "fat": 2.0,
+        "sodium": 49.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290110564919"
+    },
+    {
+      "name": "מעדן סויה שוקולד",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 96.0,
+        "protein": 3.0,
+        "carbohydrates": 15.5,
+        "sugar": 10.0,
+        "fat": 2.0,
+        "sodium": 38.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290014762800"
+    },
+    {
+      "name": "קריספיות חיטה מלאה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 346.2,
+        "protein": 5.8,
+        "carbohydrates": 82.7,
+        "sugar": 5.8,
+        "fat": 1.9,
+        "sodium": 363.5
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290012022050"
+    },
+    {
+      "name": "אורז פרסי קלאסי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 347.0,
+        "protein": 6.9,
+        "carbohydrates": 78.6,
+        "sugar": 0.0,
+        "fat": 0.6,
+        "sodium": 9.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000211442"
+    },
+    {
+      "name": "חטיף קראנצ׳י עם צ׳ילי מעודן",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 476.0,
+        "protein": 6.4,
+        "carbohydrates": 60.0,
+        "sugar": 7.2,
+        "fat": 22.4,
+        "sodium": 380.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112965707"
+    },
+    {
+      "name": "פריכות כוסמת",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 381.6,
+        "protein": 13.2,
+        "carbohydrates": 69.7,
+        "sugar": 0.0,
+        "fat": 3.9,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7296058000526"
+    },
+    {
+      "name": "גבינה לבנה 9%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 127.0,
+        "protein": 8.5,
+        "carbohydrates": 3.0,
+        "sugar": 3.0,
+        "fat": 9.0,
+        "sodium": 200.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290004127817"
+    },
+    {
+      "name": "פטה כבשים 5%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 122.0,
+        "protein": 18.0,
+        "carbohydrates": 1.3,
+        "sugar": 1.3,
+        "fat": 5.0,
+        "sodium": 1600.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000055015"
+    },
+    {
+      "name": "לחם אחיד פרוס",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 240.0,
+        "protein": 9.2,
+        "carbohydrates": 45.1,
+        "sugar": 2.1,
+        "fat": 1.7,
+        "sodium": 384.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290018500361"
+    },
+    {
+      "name": "פסטה קרניים בינוניות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 351.0,
+        "protein": 11.0,
+        "carbohydrates": 71.0,
+        "sugar": 4.0,
+        "fat": 1.8,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000060828"
+    },
+    {
+      "name": "Fitness פירכיות מתובלות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 433.0,
+        "protein": 10.8,
+        "carbohydrates": 68.0,
+        "sugar": 0.0,
+        "fat": 11.8,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112961464"
+    },
+    {
+      "name": "סרדינים בשמן חמניות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 214.0,
+        "protein": 22.0,
+        "carbohydrates": 0.0,
+        "sugar": 0.0,
+        "fat": 14.0,
+        "sodium": 300.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290002842309"
+    },
+    {
+      "name": "מלפפונים במלח גדולים 7-9",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 12.0,
+        "protein": 1.0,
+        "carbohydrates": 2.0,
+        "sugar": 0.0,
+        "fat": 0.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290113192539"
+    },
+    {
+      "name": "לחם קל בתוספת גרעיני חיטה מובנים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 230.0,
+        "protein": 7.0,
+        "carbohydrates": 47.0,
+        "sugar": 3.0,
+        "fat": 1.3,
+        "sodium": 395.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "4810165432136"
+    },
+    {
+      "name": "גרנולה בתוספת חלבון",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 399.0,
+        "protein": 24.8,
+        "carbohydrates": 44.0,
+        "sugar": 7.2,
+        "fat": 10.3,
+        "sodium": 46.4
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290116532769"
+    },
+    {
+      "name": "אורז יסמין קלאסי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 333.0,
+        "protein": 7.2,
+        "carbohydrates": 78.5,
+        "sugar": 0.0,
+        "fat": 0.7,
+        "sodium": 8.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290100700396"
+    },
+    {
+      "name": "יוגורט מועשר בחלבון בטעם וניל 0% שומן",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 68.0,
+        "protein": 12.5,
+        "carbohydrates": 5.8,
+        "sugar": 3.4,
+        "fat": 0.0,
+        "sodium": 40.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290114310536"
+    },
+    {
+      "name": "ציטוס Puff",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 529.1,
+        "protein": 5.5,
+        "carbohydrates": 60.0,
+        "sugar": 5.3,
+        "fat": 28.9,
+        "sodium": 341.8
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290001817728"
+    },
+    {
+      "name": "מרק תירס",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 407.0,
+        "protein": 5.3,
+        "carbohydrates": 72.0,
+        "sugar": 9.5,
+        "fat": 10.9,
+        "sodium": 2319.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112490032"
+    },
+    {
+      "name": "קראנצ׳ שוקולד חלב ביסקוויט",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 539.0,
+        "protein": 8.1,
+        "carbohydrates": 55.0,
+        "sugar": 49.0,
+        "fat": 31.0,
+        "sodium": 160.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290105363572"
+    },
+    {
+      "name": "הפרכיות הטעימות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 433.3,
+        "protein": 6.0,
+        "carbohydrates": 76.7,
+        "sugar": 3.0,
+        "fat": 10.0,
+        "sodium": 360.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290119373352"
+    },
+    {
+      "name": "קרם שוקולד למריחה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 504.0,
+        "protein": 3.6,
+        "carbohydrates": 65.0,
+        "sugar": 57.0,
+        "fat": 25.5,
+        "sodium": 60.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000416045"
+    },
+    {
+      "name": "יוגורט בטעם רול קינמון 0% שומן",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 56.0,
+        "protein": 10.0,
+        "carbohydrates": 3.4,
+        "sugar": 3.2,
+        "fat": 0.0,
+        "sodium": 38.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290119372997"
+    },
+    {
+      "name": "יוגורט מוקצף עם קפה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 63.0,
+        "protein": 10.0,
+        "carbohydrates": 3.2,
+        "sugar": 2.8,
+        "fat": 1.0,
+        "sodium": 30.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290116934020"
+    },
+    {
+      "name": "שיבולת שועל דקה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 345.0,
+        "protein": 6.2,
+        "carbohydrates": 79.6,
+        "sugar": 51.0,
+        "fat": 0.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290008830690"
+    },
+    {
+      "name": "מרק בצל",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 349.0,
+        "protein": 9.8,
+        "carbohydrates": 68.1,
+        "sugar": 0.0,
+        "fat": 4.1,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290107646062"
+    },
+    {
+      "name": "חלב 2%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 51.0,
+        "protein": 3.3,
+        "carbohydrates": 4.9,
+        "sugar": 4.9,
+        "fat": 2.0,
+        "sodium": 59.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290114310239"
+    },
+    {
+      "name": "יוגורט עם תות 3% שומן",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 85.0,
+        "protein": 3.1,
+        "carbohydrates": 11.4,
+        "sugar": 9.9,
+        "fat": 3.0,
+        "sodium": 51.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000040042"
+    },
+    {
+      "name": "יוגורט ביו מתיקות מעודנת",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 55.0,
+        "protein": 6.0,
+        "carbohydrates": 4.6,
+        "sugar": 4.6,
+        "fat": 1.2,
+        "sodium": 40.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290102392889"
+    },
+    {
+      "name": "קוטג 1 אחוז",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 62.0,
+        "protein": 11.5,
+        "carbohydrates": 1.8,
+        "sugar": 1.8,
+        "fat": 1.0,
+        "sodium": 350.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290014758681"
+    },
+    {
+      "name": "ארטיק כוכב",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 244.4,
+        "protein": 1.6,
+        "carbohydrates": 25.3,
+        "sugar": 21.8,
+        "fat": 15.2,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290008806305"
+    },
+    {
+      "name": "חלב בטעם של פעם 3.8 אחוז",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 67.0,
+        "protein": 3.3,
+        "carbohydrates": 5.0,
+        "sugar": 0.0,
+        "fat": 3.8,
+        "sodium": 41.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000051352"
+    },
+    {
+      "name": "שמנת 9%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 121.0,
+        "protein": 3.1,
+        "carbohydrates": 6.5,
+        "sugar": 5.3,
+        "fat": 9.0,
+        "sodium": 100.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112343260"
+    },
+    {
+      "name": "לחמניות קמח לבן",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 277.0,
+        "protein": 9.0,
+        "carbohydrates": 57.5,
+        "sugar": 9.9,
+        "fat": 1.2,
+        "sodium": 391.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290016304596"
+    },
+    {
+      "name": "דנונה bio",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 56.0,
+        "protein": 5.3,
+        "carbohydrates": 4.5,
+        "sugar": 4.5,
+        "fat": 1.7,
+        "sodium": 48.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290106724488"
+    },
+    {
+      "name": "חרדל אמיתי אורגני",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 141.0,
+        "protein": 8.0,
+        "carbohydrates": 1.9,
+        "sugar": 0.0,
+        "fat": 8.9,
+        "sodium": 1500.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "4007745058811"
+    },
+    {
+      "name": "קוקומן פצפוצי דגנים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 470.0,
+        "protein": 7.4,
+        "carbohydrates": 62.5,
+        "sugar": 0.0,
+        "fat": 22.3,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "72992913"
+    },
+    {
+      "name": "גריסיני קלאסי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 411.0,
+        "protein": 11.3,
+        "carbohydrates": 73.0,
+        "sugar": 1.4,
+        "fat": 7.3,
+        "sodium": 395.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290017928821"
+    },
+    {
+      "name": "טחינה עם שומשום מלא",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 712.0,
+        "protein": 24.0,
+        "carbohydrates": 12.0,
+        "sugar": 1.2,
+        "fat": 60.0,
+        "sodium": 7.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290001407769"
+    },
+    {
+      "name": "גבנץ 9%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 202.0,
+        "protein": 30.0,
+        "carbohydrates": 0.2,
+        "sugar": 0.0,
+        "fat": 9.0,
+        "sodium": 610.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290102396672"
+    },
+    {
+      "name": "חטיף דגנים עם עשבי תיבול",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 478.0,
+        "protein": 6.5,
+        "carbohydrates": 60.0,
+        "sugar": 7.0,
+        "fat": 22.3,
+        "sodium": 380.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112965684"
+    },
+    {
+      "name": "פריכיות אורז מלא",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 400.0,
+        "protein": 8.8,
+        "carbohydrates": 82.5,
+        "sugar": 1.2,
+        "fat": 2.5,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7296073441335"
+    },
+    {
+      "name": "חטיף אגוזים חמוציות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 481.0,
+        "protein": 14.1,
+        "carbohydrates": 27.7,
+        "sugar": 9.3,
+        "fat": 29.9,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290018333952"
+    },
+    {
+      "name": "פריכיות תירס",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 372.0,
+        "protein": 7.6,
+        "carbohydrates": 80.0,
+        "sugar": 0.3,
+        "fat": 1.8,
+        "sodium": 400.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290111602979"
+    },
+    {
+      "name": "קליק נוגט אדום",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 530.0,
+        "protein": 9.6,
+        "carbohydrates": 58.7,
+        "sugar": 0.0,
+        "fat": 28.5,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290116532011"
+    },
+    {
+      "name": "רוטב ברביקיו Know",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 130.0,
+        "protein": 1.7,
+        "carbohydrates": 30.8,
+        "sugar": 0.0,
+        "fat": 0.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000116884"
+    },
+    {
+      "name": "סקי גבינה לבנה 5%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 96.0,
+        "protein": 7.9,
+        "carbohydrates": 3.9,
+        "sugar": 3.9,
+        "fat": 5.0,
+        "sodium": 200.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290002824183"
+    },
+    {
+      "name": "מלאפפונים במלח",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 12.0,
+        "protein": 1.0,
+        "carbohydrates": 2.0,
+        "sugar": 0.0,
+        "fat": 0.0,
+        "sodium": 1000.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290113192515"
+    },
+    {
+      "name": "גרוש כבוש",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 15.0,
+        "protein": 0.8,
+        "carbohydrates": 3.0,
+        "sugar": 0.0,
+        "fat": 0.0,
+        "sodium": 1000.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290113192577"
+    },
+    {
+      "name": "יוגורט עם אפרסק GO",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 55.0,
+        "protein": 10.0,
+        "carbohydrates": 3.6,
+        "sugar": 3.2,
+        "fat": 0.0,
+        "sodium": 30.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290110328788"
+    },
+    {
+      "name": "קרקר פריך משישה דגנים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 100.0,
+        "protein": 2.4,
+        "carbohydrates": 20.0,
+        "sugar": 1.0,
+        "fat": 1.0,
+        "sodium": 95.2
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290100240632"
+    },
+    {
+      "name": "חזה בקר אפוי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 128.0,
+        "protein": 17.0,
+        "carbohydrates": 6.0,
+        "sugar": 0.0,
+        "fat": 4.0,
+        "sodium": 580.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290002371540"
+    },
+    {
+      "name": "פיתות במרקם מיוחד",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 237.0,
+        "protein": 7.7,
+        "carbohydrates": 49.8,
+        "sugar": 0.0,
+        "fat": 0.7,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290010777099"
+    },
+    {
+      "name": "כדורי פירה תפוחי אדמה בציפוי פריך",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 189.0,
+        "protein": 3.0,
+        "carbohydrates": 23.0,
+        "sugar": 1.2,
+        "fat": 9.0,
+        "sodium": 360.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290011860271"
+    },
+    {
+      "name": "טוסט אמריקה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 258.0,
+        "protein": 8.3,
+        "carbohydrates": 52.3,
+        "sugar": 9.2,
+        "fat": 1.1,
+        "sodium": 0.4
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290018296042"
+    },
+    {
+      "name": "דנונה Pro",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 58.0,
+        "protein": 10.5,
+        "carbohydrates": 3.3,
+        "sugar": 3.3,
+        "fat": 0.0,
+        "sodium": 70.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112336712"
+    },
+    {
+      "name": "ביסלי קרנבל Mix",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 492.0,
+        "protein": 10.3,
+        "carbohydrates": 66.0,
+        "sugar": 1.1,
+        "fat": 20.8,
+        "sodium": 395.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290115201550"
+    },
+    {
+      "name": "חטיף חלבון קרם עוגיות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 348.3,
+        "protein": 28.3,
+        "carbohydrates": 28.2,
+        "sugar": 3.3,
+        "fat": 13.7,
+        "sodium": 210.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290018703304"
+    },
+    {
+      "name": "חטיף חלבון בטעם פאי קינמון",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 315.0,
+        "protein": 33.8,
+        "carbohydrates": 34.7,
+        "sugar": 2.9,
+        "fat": 7.7,
+        "sodium": 160.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290117384596"
+    },
+    {
+      "name": "יוגורט בטעם וניל עוגיות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 56.0,
+        "protein": 10.0,
+        "carbohydrates": 3.5,
+        "sugar": 3.2,
+        "fat": 0.0,
+        "sodium": 38.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290119370955"
+    },
+    {
+      "name": "יוגורט בטעם בננה טופי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 56.0,
+        "protein": 10.0,
+        "carbohydrates": 3.5,
+        "sugar": 0.0,
+        "fat": 0.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290119370177"
+    },
+    {
+      "name": "חטיף חלבון בטעם שוקולד לבן ופטל אדום",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 276.2,
+        "protein": 26.2,
+        "carbohydrates": 21.0,
+        "sugar": 0.0,
+        "fat": 9.8,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290017850733"
+    },
+    {
+      "name": "גרעיני תירס מתוק",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 95.0,
+        "protein": 3.5,
+        "carbohydrates": 17.0,
+        "sugar": 4.9,
+        "fat": 1.5,
+        "sodium": 106.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290014692565"
+    },
+    {
+      "name": "שעועית מש",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 114.0,
+        "protein": 8.2,
+        "carbohydrates": 19.0,
+        "sugar": 0.5,
+        "fat": 0.6,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290100701126"
+    },
+    {
+      "name": "לחם אמריקה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 264.0,
+        "protein": 8.1,
+        "carbohydrates": 51.7,
+        "sugar": 0.0,
+        "fat": 1.9,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290017947105"
+    },
+    {
+      "name": "דנונה PRO יוגורט בטעם פיסטוק ללא סוכר 20 גר׳ חלבון 0% שומן",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 55.0,
+        "protein": 10.0,
+        "carbohydrates": 3.4,
+        "sugar": 3.2,
+        "fat": 0.0,
+        "sodium": 38.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290115678550"
+    },
+    {
+      "name": "אבקת חלבון בטעם וניל",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 376.5,
+        "protein": 73.5,
+        "carbohydrates": 9.1,
+        "sugar": 0.0,
+        "fat": 4.4,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290114969284"
+    },
+    {
+      "name": "טונה בהירה במי מלח",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 104.0,
+        "protein": 24.0,
+        "carbohydrates": 0.0,
+        "sugar": 0.0,
+        "fat": 0.7,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290016106664"
+    },
+    {
+      "name": "גבינה מותכת 18%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 229.0,
+        "protein": 15.0,
+        "carbohydrates": 1.7,
+        "sugar": 1.7,
+        "fat": 18.0,
+        "sodium": 800.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290102397891"
+    },
+    {
+      "name": "מעדן הגולן שוקולד",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 116.0,
+        "protein": 4.0,
+        "carbohydrates": 17.5,
+        "sugar": 0.0,
+        "fat": 3.1,
+        "sodium": 122.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290115678376"
+    },
+    {
+      "name": "שוקולד מריר עם אגוזי לוז",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 434.0,
+        "protein": 7.2,
+        "carbohydrates": 29.0,
+        "sugar": 2.2,
+        "fat": 37.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112197474"
+    },
+    {
+      "name": "גבינה עמק 9%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 201.0,
+        "protein": 30.0,
+        "carbohydrates": 0.0,
+        "sugar": 0.0,
+        "fat": 9.0,
+        "sodium": 491.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290004137311"
+    },
+    {
+      "name": "בלונדי בייגלה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 375.0,
+        "protein": 31.2,
+        "carbohydrates": 34.4,
+        "sugar": 4.1,
+        "fat": 12.5,
+        "sodium": 265.6
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290015130325"
+    },
+    {
+      "name": "חמאת לוז",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 673.0,
+        "protein": 15.0,
+        "carbohydrates": 16.0,
+        "sugar": 4.0,
+        "fat": 61.0,
+        "sodium": 4.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290011498351"
+    },
+    {
+      "name": "משקה מנגו ואננס",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 52.0,
+        "protein": 8.0,
+        "carbohydrates": 3.6,
+        "sugar": 2.8,
+        "fat": 0.5,
+        "sodium": 50.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290110325121"
+    },
+    {
+      "name": "אייס קפה שיבולת שועל",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 60.0,
+        "protein": 0.8,
+        "carbohydrates": 7.9,
+        "sugar": 0.0,
+        "fat": 2.6,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290119375158"
+    },
+    {
+      "name": "סלט כרוב סגול",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 184.0,
+        "protein": 1.1,
+        "carbohydrates": 12.0,
+        "sugar": 9.8,
+        "fat": 14.6,
+        "sodium": 395.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290106577541"
+    },
+    {
+      "name": "גבינה לבנה 5%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 98.0,
+        "protein": 9.0,
+        "carbohydrates": 4.3,
+        "sugar": 4.3,
+        "fat": 5.0,
+        "sodium": 200.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290004127800"
+    },
+    {
+      "name": "פרמז'נו",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 393.0,
+        "protein": 32.0,
+        "carbohydrates": 0.0,
+        "sugar": 0.0,
+        "fat": 29.0,
+        "sodium": 600.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290001482094"
+    },
+    {
+      "name": "קרם קרקר",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 448.0,
+        "protein": 11.0,
+        "carbohydrates": 70.5,
+        "sugar": 1.6,
+        "fat": 13.5,
+        "sodium": 770.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000074696"
+    },
+    {
+      "name": "בריוש צרפתי פרוס",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 346.0,
+        "protein": 7.7,
+        "carbohydrates": 53.0,
+        "sugar": 0.0,
+        "fat": 11.0,
+        "sodium": 380.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "3662444002766"
+    },
+    {
+      "name": "הלחמניה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 262.0,
+        "protein": 10.6,
+        "carbohydrates": 49.0,
+        "sugar": 7.1,
+        "fat": 1.7,
+        "sodium": 379.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290002065555"
+    },
+    {
+      "name": "Poof! קלאסי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 482.5,
+        "protein": 3.5,
+        "carbohydrates": 63.5,
+        "sugar": 1.2,
+        "fat": 23.0,
+        "sodium": 1200.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290111930935"
+    },
+    {
+      "name": "גבינת שמנת עם פלפל חלפינו",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 247.0,
+        "protein": 4.3,
+        "carbohydrates": 3.4,
+        "sugar": 3.4,
+        "fat": 24.0,
+        "sodium": 481.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290014762831"
+    },
+    {
+      "name": "גבינה מגורדת",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 346.0,
+        "protein": 22.0,
+        "carbohydrates": 1.6,
+        "sugar": 0.0,
+        "fat": 28.0,
+        "sodium": 600.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112126122"
+    },
+    {
+      "name": "מיץ מנדרינה מרכז",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 46.0,
+        "protein": 0.6,
+        "carbohydrates": 10.7,
+        "sugar": 10.5,
+        "fat": 0.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290018925539"
+    },
+    {
+      "name": "מלוואח",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 314.0,
+        "protein": 6.5,
+        "carbohydrates": 45.0,
+        "sugar": 3.6,
+        "fat": 12.0,
+        "sodium": 641.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290002757139"
+    },
+    {
+      "name": "סרדינים בשמן סויה עם פלפל צ'ילי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 193.0,
+        "protein": 25.0,
+        "carbohydrates": 0.4,
+        "sugar": 0.0,
+        "fat": 10.3,
+        "sodium": 398.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290003864492"
+    },
+    {
+      "name": "קרם עוגיות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 315.4,
+        "protein": 33.5,
+        "carbohydrates": 34.9,
+        "sugar": 2.9,
+        "fat": 8.0,
+        "sodium": 160.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290117384572"
+    },
+    {
+      "name": "שוקולד חלב אוורירי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 557.0,
+        "protein": 6.4,
+        "carbohydrates": 55.0,
+        "sugar": 54.0,
+        "fat": 34.0,
+        "sodium": 80.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7296073146940"
+    },
+    {
+      "name": "ממרח חמאה לורפק בתוספת שמן לפתית",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 706.0,
+        "protein": 0.5,
+        "carbohydrates": 0.6,
+        "sugar": 0.6,
+        "fat": 78.0,
+        "sodium": 360.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "5740900403215"
+    },
+    {
+      "name": "טל העמק 9%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 201.0,
+        "protein": 30.0,
+        "carbohydrates": 0.0,
+        "sugar": 0.0,
+        "fat": 9.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290004126674"
+    },
+    {
+      "name": "חטיף חלבון פיסטוק",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 455.0,
+        "protein": 34.0,
+        "carbohydrates": 33.0,
+        "sugar": 0.0,
+        "fat": 23.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290015130493"
+    },
+    {
+      "name": "אבקת מרק בצל",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 335.0,
+        "protein": 5.0,
+        "carbohydrates": 68.0,
+        "sugar": 13.0,
+        "fat": 4.8,
+        "sodium": 3040.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000070353"
+    },
+    {
+      "name": "פיתות כוסמין",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 189.0,
+        "protein": 7.0,
+        "carbohydrates": 40.9,
+        "sugar": 3.8,
+        "fat": 2.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290018527610"
+    },
+    {
+      "name": "רבע לשבע טורטית",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 500.0,
+        "protein": 8.0,
+        "carbohydrates": 60.0,
+        "sugar": 48.0,
+        "fat": 25.0,
+        "sodium": 82.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112331946"
+    },
+    {
+      "name": "Creme גלידה בראוניז",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 353.0,
+        "protein": 4.8,
+        "carbohydrates": 43.1,
+        "sugar": 25.3,
+        "fat": 17.9,
+        "sodium": 84.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290107870047"
+    },
+    {
+      "name": "שוקולד חלב מעולה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 538.0,
+        "protein": 8.8,
+        "carbohydrates": 54.0,
+        "sugar": 0.0,
+        "fat": 32.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000178103"
+    },
+    {
+      "name": "כרוב סגול במיונז",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 178.0,
+        "protein": 0.7,
+        "carbohydrates": 8.7,
+        "sugar": 7.3,
+        "fat": 15.3,
+        "sodium": 324.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290105962980"
+    },
+    {
+      "name": "קרקר שומשום",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 465.0,
+        "protein": 11.0,
+        "carbohydrates": 68.0,
+        "sugar": 3.5,
+        "fat": 16.5,
+        "sodium": 400.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000074252"
+    },
+    {
+      "name": "יוגורט עזים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 65.0,
+        "protein": 3.3,
+        "carbohydrates": 4.0,
+        "sugar": 4.0,
+        "fat": 3.3,
+        "sodium": 49.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290012645112"
+    },
+    {
+      "name": "גבינה לבנה עם שום שמיר",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 100.0,
+        "protein": 9.0,
+        "carbohydrates": 4.6,
+        "sugar": 4.3,
+        "fat": 5.0,
+        "sodium": 200.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290116934280"
+    },
+    {
+      "name": "גלידת קרם עוגיות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 260.0,
+        "protein": 4.0,
+        "carbohydrates": 26.5,
+        "sugar": 22.5,
+        "fat": 15.5,
+        "sodium": 99.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "72986424"
+    },
+    {
+      "name": "קמח חיטה לבן בהיר",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 359.0,
+        "protein": 10.7,
+        "carbohydrates": 75.0,
+        "sugar": 1.9,
+        "fat": 1.8,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7296073021568"
+    },
+    {
+      "name": "לחם פרו 28",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 245.5,
+        "protein": 28.2,
+        "carbohydrates": 8.6,
+        "sugar": 0.0,
+        "fat": 8.2,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290018296868"
+    },
+    {
+      "name": "מילקי עדשים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 168.0,
+        "protein": 3.1,
+        "carbohydrates": 20.4,
+        "sugar": 17.7,
+        "fat": 8.1,
+        "sodium": 85.7
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290110573751"
+    },
+    {
+      "name": "לקט לסלט בסגנון אסייתי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 32.0,
+        "protein": 1.4,
+        "carbohydrates": 4.9,
+        "sugar": 3.7,
+        "fat": 0.0,
+        "sodium": 39.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290106653689"
+    },
+    {
+      "name": "טונה בשמן זית",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 222.0,
+        "protein": 24.1,
+        "carbohydrates": 1.5,
+        "sugar": 0.0,
+        "fat": 13.3,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290019196259"
+    },
+    {
+      "name": "Actimel Strawberry Banana אקטימל תות בננה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 51.0,
+        "protein": 2.7,
+        "carbohydrates": 5.1,
+        "sugar": 0.0,
+        "fat": 1.5,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290102031276"
+    },
+    {
+      "name": "כריות נוגט",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 465.0,
+        "protein": 5.7,
+        "carbohydrates": 73.8,
+        "sugar": 0.0,
+        "fat": 16.3,
+        "sodium": 217.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290116537351"
+    },
+    {
+      "name": "זיתים ירוקים טבעות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 141.0,
+        "protein": 1.2,
+        "carbohydrates": 2.5,
+        "sugar": 0.0,
+        "fat": 14.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290113192362"
+    },
+    {
+      "name": "רוטב לסלט שום לייט",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 183.0,
+        "protein": 1.7,
+        "carbohydrates": 12.5,
+        "sugar": 9.0,
+        "fat": 14.0,
+        "sodium": 395.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112964625"
+    },
+    {
+      "name": "לחם הרים שחום ורך",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 72.0,
+        "protein": 2.8,
+        "carbohydrates": 11.8,
+        "sugar": 0.0,
+        "fat": 1.1,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290016877021"
+    },
+    {
+      "name": "רוטב עגבניות מרוכז מאוד",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 69.0,
+        "protein": 2.0,
+        "carbohydrates": 14.3,
+        "sugar": 0.0,
+        "fat": 0.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290001464137"
+    },
+    {
+      "name": "חלב טרה נטול לקטוז 2%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 51.0,
+        "protein": 3.3,
+        "carbohydrates": 4.9,
+        "sugar": 4.9,
+        "fat": 2.0,
+        "sodium": 50.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290114311328"
+    },
+    {
+      "name": "דגנים עם שוקולד חלב",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 433.0,
+        "protein": 6.5,
+        "carbohydrates": 64.7,
+        "sugar": 29.6,
+        "fat": 15.7,
+        "sodium": 199.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "4011800628512"
+    },
+    {
+      "name": "טבעי פופקורן",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 425.0,
+        "protein": 10.0,
+        "carbohydrates": 60.0,
+        "sugar": 0.8,
+        "fat": 14.0,
+        "sodium": 800.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000420325"
+    },
+    {
+      "name": "לחם דגנים אחיטה מלאה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 252.0,
+        "protein": 8.0,
+        "carbohydrates": 45.6,
+        "sugar": 0.9,
+        "fat": 3.3,
+        "sodium": 364.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290011142407"
+    },
+    {
+      "name": "רוטב קארי צהוב",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 138.0,
+        "protein": 0.9,
+        "carbohydrates": 8.4,
+        "sugar": 5.4,
+        "fat": 11.2,
+        "sodium": 340.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290018515129"
+    },
+    {
+      "name": "פתיתים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 157.0,
+        "protein": 4.4,
+        "carbohydrates": 30.0,
+        "sugar": 0.0,
+        "fat": 1.8,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000060576"
+    },
+    {
+      "name": "אורז תאילנדי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 347.0,
+        "protein": 7.0,
+        "carbohydrates": 78.3,
+        "sugar": 0.0,
+        "fat": 0.6,
+        "sodium": 5.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000211169"
+    },
+    {
+      "name": "פירורית זהב",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 366.0,
+        "protein": 11.0,
+        "carbohydrates": 75.0,
+        "sugar": 3.5,
+        "fat": 2.4,
+        "sodium": 350.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290100680711"
+    },
+    {
+      "name": "עוגיות יין חצי מצופות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 468.0,
+        "protein": 6.6,
+        "carbohydrates": 67.6,
+        "sugar": 29.1,
+        "fat": 18.6,
+        "sodium": 24.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290002986218"
+    },
+    {
+      "name": "מנצ'גו פרוס",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 431.0,
+        "protein": 25.0,
+        "carbohydrates": 0.0,
+        "sugar": 0.0,
+        "fat": 36.0,
+        "sodium": 540.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290017065175"
+    },
+    {
+      "name": "אפיפיות כשלפ",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 502.0,
+        "protein": 2.2,
+        "carbohydrates": 72.0,
+        "sugar": 40.0,
+        "fat": 23.0,
+        "sodium": 209.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290119380336"
+    },
+    {
+      "name": "גלידה סנוויץ׳",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 317.2,
+        "protein": 3.5,
+        "carbohydrates": 45.4,
+        "sugar": 0.0,
+        "fat": 13.2,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290019816331"
+    },
+    {
+      "name": "איולי פלפלים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 495.0,
+        "protein": 1.4,
+        "carbohydrates": 13.2,
+        "sugar": 9.3,
+        "fat": 49.0,
+        "sodium": 864.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290015858441"
+    },
+    {
+      "name": "גלידה וניל עוגיות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 219.0,
+        "protein": 3.3,
+        "carbohydrates": 32.6,
+        "sugar": 21.7,
+        "fat": 8.4,
+        "sodium": 47.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290001327791"
+    },
+    {
+      "name": "המטבח של אמא",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 274.0,
+        "protein": 8.8,
+        "carbohydrates": 4.5,
+        "sugar": 0.0,
+        "fat": 24.4,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290004150860"
+    },
+    {
+      "name": "שניצלונים דקים מחזה עוף בציפוי פירורי לחם עם שומשום",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 271.0,
+        "protein": 15.0,
+        "carbohydrates": 20.0,
+        "sugar": 0.0,
+        "fat": 14.5,
+        "sodium": 400.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290008409049"
+    },
+    {
+      "name": "חלב מפוסטר - 3% שומן",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 60.0,
+        "protein": 3.3,
+        "carbohydrates": 4.9,
+        "sugar": 4.9,
+        "fat": 3.0,
+        "sodium": 50.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000474076"
+    },
+    {
+      "name": "בייגלה שטוחים בטעם בצל",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 445.0,
+        "protein": 10.0,
+        "carbohydrates": 73.0,
+        "sugar": 4.8,
+        "fat": 12.3,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290118420477"
+    },
+    {
+      "name": "קליק כריות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 486.2,
+        "protein": 6.6,
+        "carbohydrates": 67.8,
+        "sugar": 48.2,
+        "fat": 20.9,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290116537375"
+    },
+    {
+      "name": "אבקת חלבון פיסטוק",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 374.0,
+        "protein": 76.0,
+        "carbohydrates": 10.9,
+        "sugar": 3.7,
+        "fat": 3.4,
+        "sodium": 125.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7298641453191"
+    },
+    {
+      "name": "חלב וניל נטול לקטוז 2%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 50.0,
+        "protein": 3.3,
+        "carbohydrates": 4.9,
+        "sugar": 4.8,
+        "fat": 2.0,
+        "sodium": 50.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290114313018"
+    },
+    {
+      "name": "גבינת שמנת בטעם טבעי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 250.0,
+        "protein": 4.5,
+        "carbohydrates": 2.8,
+        "sugar": 2.8,
+        "fat": 24.5,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "5711953148347"
+    },
+    {
+      "name": "קורונה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 379.0,
+        "protein": 8.5,
+        "carbohydrates": 79.7,
+        "sugar": 19.4,
+        "fat": 1.7,
+        "sodium": 198.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112495037"
+    },
+    {
+      "name": "משקה חלבון דל שומן",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 46.1,
+        "protein": 6.1,
+        "carbohydrates": 4.9,
+        "sugar": 4.8,
+        "fat": 0.0,
+        "sodium": 40.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "9019100667205"
+    },
+    {
+      "name": "בוטנים מטוגנים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 577.0,
+        "protein": 24.5,
+        "carbohydrates": 14.0,
+        "sugar": 0.0,
+        "fat": 46.5,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290019297550"
+    },
+    {
+      "name": "גלידה ריבת חלב",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 88.5,
+        "protein": 3.5,
+        "carbohydrates": 17.3,
+        "sugar": 9.4,
+        "fat": 1.2,
+        "sodium": 69.2
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290019293385"
+    },
+    {
+      "name": "עוגיות קראנץ׳",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 344.0,
+        "protein": 37.5,
+        "carbohydrates": 31.0,
+        "sugar": 2.7,
+        "fat": 10.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290111604935"
+    },
+    {
+      "name": "טבעול נקניקיות וינר צבחוניות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 214.0,
+        "protein": 18.3,
+        "carbohydrates": 4.2,
+        "sugar": 1.6,
+        "fat": 13.1,
+        "sodium": 400.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290111566332"
+    },
+    {
+      "name": "עוגת סופלה שוקו וניל",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 404.0,
+        "protein": 4.8,
+        "carbohydrates": 53.0,
+        "sugar": 29.0,
+        "fat": 19.0,
+        "sodium": 280.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290106575431"
+    },
+    {
+      "name": "גרנולה עם חלבה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 426.0,
+        "protein": 11.5,
+        "carbohydrates": 62.0,
+        "sugar": 19.7,
+        "fat": 12.6,
+        "sodium": 10.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290019644279"
+    },
+    {
+      "name": "טונה בהירה במים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 104.0,
+        "protein": 24.8,
+        "carbohydrates": 0.0,
+        "sugar": 0.0,
+        "fat": 0.6,
+        "sodium": 170.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290005287251"
+    },
+    {
+      "name": "טחינה הר ברכה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 691.0,
+        "protein": 20.5,
+        "carbohydrates": 13.3,
+        "sugar": 1.0,
+        "fat": 61.7,
+        "sodium": 220.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290011723101"
+    },
+    {
+      "name": "בייגלה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 401.0,
+        "protein": 10.5,
+        "carbohydrates": 79.5,
+        "sugar": 1.2,
+        "fat": 4.6,
+        "sodium": 850.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000076126"
+    },
+    {
+      "name": "חטיפי טורטיה שום בצל",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 443.0,
+        "protein": 6.5,
+        "carbohydrates": 79.5,
+        "sugar": 0.7,
+        "fat": 11.0,
+        "sodium": 400.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290118425601"
+    },
+    {
+      "name": "קציפת קוקוס אננס",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 97.0,
+        "protein": 4.5,
+        "carbohydrates": 10.5,
+        "sugar": 9.6,
+        "fat": 3.9,
+        "sodium": 40.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290102399635"
+    },
+    {
+      "name": "ניוקי תפוחי אדמה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 165.0,
+        "protein": 5.0,
+        "carbohydrates": 34.3,
+        "sugar": 0.0,
+        "fat": 0.0,
+        "sodium": 560.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290013861740"
+    },
+    {
+      "name": "רוגעלך. מאפה שמרים אישי במילוי בטעם שוקולד (32%)",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 433.0,
+        "protein": 4.9,
+        "carbohydrates": 55.2,
+        "sugar": 27.7,
+        "fat": 21.4,
+        "sodium": 122.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290017275598"
+    },
+    {
+      "name": "רוטב שזיפים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 177.0,
+        "protein": 0.6,
+        "carbohydrates": 43.6,
+        "sugar": 0.0,
+        "fat": 0.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "0811250034819"
+    },
+    {
+      "name": "גבינה. במרקם שמנת",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 99.0,
+        "protein": 7.4,
+        "carbohydrates": 5.4,
+        "sugar": 0.0,
+        "fat": 5.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290001485026"
+    },
+    {
+      "name": "סלט חצילים על האש",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 156.0,
+        "protein": 1.2,
+        "carbohydrates": 5.4,
+        "sugar": 4.5,
+        "fat": 13.7,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290001548110"
+    },
+    {
+      "name": "ביסקוגלידה Extra",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 257.0,
+        "protein": 5.2,
+        "carbohydrates": 37.1,
+        "sugar": 19.1,
+        "fat": 9.8,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290018652053"
+    },
+    {
+      "name": "משקה קפה עם חלבוני חלב",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 45.0,
+        "protein": 7.2,
+        "carbohydrates": 4.2,
+        "sugar": 4.0,
+        "fat": 0.0,
+        "sodium": 70.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290114313278"
+    },
+    {
+      "name": "מעדן מנגו",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 86.0,
+        "protein": 4.1,
+        "carbohydrates": 10.9,
+        "sugar": 9.9,
+        "fat": 3.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290114314053"
+    },
+    {
+      "name": "טונה במי מלח",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 114.0,
+        "protein": 27.0,
+        "carbohydrates": 0.5,
+        "sugar": 0.0,
+        "fat": 0.7,
+        "sodium": 385.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7296073705444"
+    },
+    {
+      "name": "משקה חלבון בננה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 40.0,
+        "protein": 7.2,
+        "carbohydrates": 2.9,
+        "sugar": 2.9,
+        "fat": 0.0,
+        "sodium": 40.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290114313285"
+    },
+    {
+      "name": "חלב מועשר חלבון",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 64.0,
+        "protein": 6.5,
+        "carbohydrates": 4.9,
+        "sugar": 4.9,
+        "fat": 2.0,
+        "sodium": 135.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290114313865"
+    },
+    {
+      "name": "דניאלה בטעם עוגת גבינה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 100.0,
+        "protein": 4.4,
+        "carbohydrates": 9.4,
+        "sugar": 8.4,
+        "fat": 4.4,
+        "sodium": 26.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290119375240"
+    },
+    {
+      "name": "יוגורט עם פירות יער - 3% שומן",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 84.0,
+        "protein": 3.1,
+        "carbohydrates": 9.9,
+        "sugar": 8.8,
+        "fat": 3.0,
+        "sodium": 36.7
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290106668713"
+    },
+    {
+      "name": "אייס קפה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 48.0,
+        "protein": 2.8,
+        "carbohydrates": 5.4,
+        "sugar": 5.0,
+        "fat": 1.5,
+        "sodium": 39.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290003029907"
+    },
+    {
+      "name": "גרנולה פלוס אגוזים ושקדים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 415.0,
+        "protein": 10.0,
+        "carbohydrates": 61.0,
+        "sugar": 18.0,
+        "fat": 13.0,
+        "sodium": 40.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290011131968"
+    },
+    {
+      "name": "חציל על האש בטחינה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 222.0,
+        "protein": 4.0,
+        "carbohydrates": 6.5,
+        "sugar": 2.0,
+        "fat": 20.0,
+        "sodium": 395.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290106577480"
+    },
+    {
+      "name": "ממרח גבינה ושוקולד",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 247.0,
+        "protein": 7.0,
+        "carbohydrates": 40.0,
+        "sugar": 0.0,
+        "fat": 6.6,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290102395101"
+    },
+    {
+      "name": "חטיף תמרים במילוי קוקוס ובציפוי שוקולד מריר 100%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 460.0,
+        "protein": 5.2,
+        "carbohydrates": 56.0,
+        "sugar": 41.2,
+        "fat": 21.2,
+        "sodium": 36.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290011498917"
+    },
+    {
+      "name": "גרנולה אגוזין",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 383.0,
+        "protein": 9.0,
+        "carbohydrates": 54.3,
+        "sugar": 0.0,
+        "fat": 13.1,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290014471443"
+    },
+    {
+      "name": "בלט טונה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 179.0,
+        "protein": 9.0,
+        "carbohydrates": 2.0,
+        "sugar": 1.7,
+        "fat": 15.0,
+        "sodium": 398.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290016096927"
+    },
+    {
+      "name": "לחם אנג׳ל 100 קל בתוספת שיפון",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 216.0,
+        "protein": 10.8,
+        "carbohydrates": 33.2,
+        "sugar": 1.2,
+        "fat": 2.8,
+        "sodium": 240.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290013027399"
+    },
+    {
+      "name": "קראנץ' שקדי מרק",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 370.0,
+        "protein": 4.0,
+        "carbohydrates": 35.1,
+        "sugar": 0.0,
+        "fat": 23.7,
+        "sodium": 156.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290019816126"
+    },
+    {
+      "name": "אלפא חלבון שוקולד טבעוני",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 383.0,
+        "protein": 73.0,
+        "carbohydrates": 4.6,
+        "sugar": 0.0,
+        "fat": 7.1,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290016392531"
+    },
+    {
+      "name": "רויון",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 45.0,
+        "protein": 3.6,
+        "carbohydrates": 4.3,
+        "sugar": 4.3,
+        "fat": 1.5,
+        "sodium": 50.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000044248"
+    },
+    {
+      "name": "טבעות בצל",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 221.0,
+        "protein": 3.2,
+        "carbohydrates": 31.0,
+        "sugar": 6.0,
+        "fat": 9.4,
+        "sodium": 246.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000334684"
+    },
+    {
+      "name": "לימון בלאדי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 141.0,
+        "protein": 1.4,
+        "carbohydrates": 9.2,
+        "sugar": 2.4,
+        "fat": 11.0,
+        "sodium": 1122.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290010154012"
+    },
+    {
+      "name": "לה קרמיקה קינמון ווניל",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 217.0,
+        "protein": 4.0,
+        "carbohydrates": 27.7,
+        "sugar": 21.1,
+        "fat": 10.0,
+        "sodium": 71.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290019816911"
+    },
+    {
+      "name": "נקניקיות מיני מרגז",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 250.0,
+        "protein": 14.4,
+        "carbohydrates": 3.2,
+        "sugar": 0.0,
+        "fat": 20.0,
+        "sodium": 560.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290001436790"
+    },
+    {
+      "name": "מגנום שקדים מובחרים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 322.0,
+        "protein": 5.2,
+        "carbohydrates": 29.5,
+        "sugar": 25.5,
+        "fat": 20.4,
+        "sodium": 60.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112499936"
+    },
+    {
+      "name": "פתיבר שוקו",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 487.0,
+        "protein": 6.0,
+        "carbohydrates": 72.2,
+        "sugar": 21.0,
+        "fat": 19.0,
+        "sodium": 240.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290118425731"
+    },
+    {
+      "name": "קפוצ'ינו",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 44.0,
+        "protein": 3.0,
+        "carbohydrates": 4.6,
+        "sugar": 4.6,
+        "fat": 1.5,
+        "sodium": 50.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290114311014"
+    },
+    {
+      "name": "קוסקוס דק",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 287.0,
+        "protein": 6.7,
+        "carbohydrates": 52.2,
+        "sugar": 0.4,
+        "fat": 5.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290006653819"
+    },
+    {
+      "name": "מרק בטעם עוף",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 283.0,
+        "protein": 11.8,
+        "carbohydrates": 50.5,
+        "sugar": 18.5,
+        "fat": 3.7,
+        "sodium": 11404.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112492999"
+    },
+    {
+      "name": "חציל על האש",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 120.0,
+        "protein": 1.1,
+        "carbohydrates": 6.3,
+        "sugar": 0.0,
+        "fat": 10.0,
+        "sodium": 395.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290115207484"
+    },
+    {
+      "name": "יוגורט פצפוצים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 108.0,
+        "protein": 4.5,
+        "carbohydrates": 12.8,
+        "sugar": 9.6,
+        "fat": 4.3,
+        "sodium": 58.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290110326210"
+    },
+    {
+      "name": "ארטיק מטרה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 120.0,
+        "protein": 1.5,
+        "carbohydrates": 22.5,
+        "sugar": 0.0,
+        "fat": 2.8,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290004554798"
+    },
+    {
+      "name": "גבינה מגורדת 28%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 346.0,
+        "protein": 23.5,
+        "carbohydrates": 0.0,
+        "sugar": 0.0,
+        "fat": 28.0,
+        "sodium": 660.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000474830"
+    },
+    {
+      "name": "בפלות ארוכות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 503.0,
+        "protein": 5.0,
+        "carbohydrates": 70.0,
+        "sugar": 41.0,
+        "fat": 22.0,
+        "sodium": 103.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290107951104"
+    },
+    {
+      "name": "צ'יפס אורז חום מלא מלח, פלפל ושמן זית",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 450.0,
+        "protein": 7.7,
+        "carbohydrates": 70.0,
+        "sugar": 1.7,
+        "fat": 14.0,
+        "sodium": 386.7
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290018835005"
+    },
+    {
+      "name": "מילקי אקסטרה קצפת Milky",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 114.7,
+        "protein": 1.8,
+        "carbohydrates": 10.1,
+        "sugar": 8.7,
+        "fat": 7.4,
+        "sodium": 34.1
+      },
+      "source": "openfoodfacts",
+      "off_code": "72940952"
+    },
+    {
+      "name": "קצפת צמחונית",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 268.0,
+        "protein": 0.0,
+        "carbohydrates": 22.0,
+        "sugar": 20.5,
+        "fat": 20.0,
+        "sodium": 105.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290004124847"
+    },
+    {
+      "name": "כריך שניצל ישראלי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 297.0,
+        "protein": 8.0,
+        "carbohydrates": 37.0,
+        "sugar": 2.3,
+        "fat": 13.0,
+        "sodium": 580.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290108941203"
+    },
+    {
+      "name": "אטריות ביצים דקות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 377.0,
+        "protein": 11.8,
+        "carbohydrates": 77.6,
+        "sugar": 0.0,
+        "fat": 1.6,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290117383087"
+    },
+    {
+      "name": "חומוס גלילי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 204.0,
+        "protein": 8.6,
+        "carbohydrates": 10.0,
+        "sugar": 1.1,
+        "fat": 13.4,
+        "sodium": 380.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290110579319"
+    },
+    {
+      "name": "בישקוטים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 377.0,
+        "protein": 7.9,
+        "carbohydrates": 78.0,
+        "sugar": 42.0,
+        "fat": 3.3,
+        "sodium": 96.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7296073707707"
+    },
+    {
+      "name": "פתיבר קלאסי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 433.3,
+        "protein": 6.7,
+        "carbohydrates": 70.0,
+        "sugar": 20.0,
+        "fat": 11.7,
+        "sodium": 366.7
+      },
+      "source": "openfoodfacts",
+      "off_code": "4820154487818"
+    },
+    {
+      "name": "סימפוניה שום שמיר, סימפוניה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 107.0,
+        "protein": 9.4,
+        "carbohydrates": 4.6,
+        "sugar": 4.5,
+        "fat": 5.0,
+        "sodium": 373.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290107944472"
+    },
+    {
+      "name": "אלופים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 375.0,
+        "protein": 7.0,
+        "carbohydrates": 83.3,
+        "sugar": 7.0,
+        "fat": 0.9,
+        "sodium": 375.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112494344"
+    },
+    {
+      "name": "קלוגס קורנפלקס",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 481.0,
+        "protein": 7.0,
+        "carbohydrates": 84.0,
+        "sugar": 8.0,
+        "fat": 0.9,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290002543237"
+    },
+    {
+      "name": "נודלס בטעם בקר",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 457.7,
+        "protein": 10.0,
+        "carbohydrates": 63.4,
+        "sugar": 3.1,
+        "fat": 18.3,
+        "sodium": 2108.5
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000073767"
+    },
+    {
+      "name": "Energy הפריכות הטעימות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 399.0,
+        "protein": 16.9,
+        "carbohydrates": 68.0,
+        "sugar": 5.1,
+        "fat": 4.5,
+        "sodium": 256.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112335500"
+    },
+    {
+      "name": "ערגליות שוקו",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 417.0,
+        "protein": 4.5,
+        "carbohydrates": 70.0,
+        "sugar": 35.0,
+        "fat": 13.2,
+        "sodium": 60.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290008775816"
+    },
+    {
+      "name": "פרימוונה משקה שיבולת שועל אורגני",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 46.0,
+        "protein": 0.5,
+        "carbohydrates": 8.0,
+        "sugar": 6.0,
+        "fat": 1.2,
+        "sodium": 40.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "8000215204714"
+    },
+    {
+      "name": "עוגיות שוקוצ׳יפס קלאסי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 514.0,
+        "protein": 5.3,
+        "carbohydrates": 66.0,
+        "sugar": 34.0,
+        "fat": 25.4,
+        "sodium": 200.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000075143"
+    },
+    {
+      "name": "תפוצ'יפס מקלות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 548.3,
+        "protein": 6.0,
+        "carbohydrates": 53.3,
+        "sugar": 0.0,
+        "fat": 35.0,
+        "sodium": 393.3
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290107942355"
+    },
+    {
+      "name": "סרדינים בשמן סויה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 153.0,
+        "protein": 25.0,
+        "carbohydrates": 0.6,
+        "sugar": 0.0,
+        "fat": 5.3,
+        "sodium": 244.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290003864478"
+    },
+    {
+      "name": "פריכונים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 384.0,
+        "protein": 8.5,
+        "carbohydrates": 79.0,
+        "sugar": 0.5,
+        "fat": 2.8,
+        "sodium": 15.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000069364"
+    },
+    {
+      "name": "קורנפלקס דבש",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 387.0,
+        "protein": 6.7,
+        "carbohydrates": 88.0,
+        "sugar": 7.4,
+        "fat": 0.9,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112495228"
+    },
+    {
+      "name": "יוגורט חלבון פירות יער",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 65.0,
+        "protein": 10.0,
+        "carbohydrates": 5.6,
+        "sugar": 5.6,
+        "fat": 0.0,
+        "sodium": 33.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112330390"
+    },
+    {
+      "name": "יוגורט 4% שומן",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 63.0,
+        "protein": 3.2,
+        "carbohydrates": 3.5,
+        "sugar": 3.5,
+        "fat": 4.0,
+        "sodium": 50.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000043944"
+    },
+    {
+      "name": "מיונז אמיתי אורגני",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 757.0,
+        "protein": 1.2,
+        "carbohydrates": 2.3,
+        "sugar": 2.2,
+        "fat": 82.5,
+        "sodium": 350.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "4007745058804"
+    },
+    {
+      "name": "ממרח אגוזי לוז אורגני",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 544.0,
+        "protein": 8.0,
+        "carbohydrates": 54.0,
+        "sugar": 0.5,
+        "fat": 32.0,
+        "sodium": 48.8
+      },
+      "source": "openfoodfacts",
+      "off_code": "8001505000313"
+    },
+    {
+      "name": "עוגת הבית בטעם שוקולד",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 411.0,
+        "protein": 5.3,
+        "carbohydrates": 52.0,
+        "sugar": 29.8,
+        "fat": 20.5,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290006983763"
+    },
+    {
+      "name": "סקיפי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 626.0,
+        "protein": 25.0,
+        "carbohydrates": 15.0,
+        "sugar": 9.0,
+        "fat": 41.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "0037600207188"
+    },
+    {
+      "name": "צפתית מעודנת 5%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 111.0,
+        "protein": 11.5,
+        "carbohydrates": 4.9,
+        "sugar": 4.9,
+        "fat": 5.0,
+        "sodium": 690.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290114310338"
+    },
+    {
+      "name": "סלמון אטלנטי ברוטב טריאקי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 196.0,
+        "protein": 15.0,
+        "carbohydrates": 10.0,
+        "sugar": 8.0,
+        "fat": 11.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290117261545"
+    },
+    {
+      "name": "רוטב טריאקי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 99.0,
+        "protein": 1.4,
+        "carbohydrates": 23.3,
+        "sugar": 0.0,
+        "fat": 0.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112496218"
+    },
+    {
+      "name": "שמנת 32%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 324.0,
+        "protein": 2.0,
+        "carbohydrates": 4.7,
+        "sugar": 0.0,
+        "fat": 32.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290114311038"
+    },
+    {
+      "name": "גאודה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 364.0,
+        "protein": 23.5,
+        "carbohydrates": 0.0,
+        "sugar": 0.0,
+        "fat": 30.0,
+        "sodium": 540.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290116931524"
+    },
+    {
+      "name": "קרפלך במילוי בשר",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 214.0,
+        "protein": 10.4,
+        "carbohydrates": 26.5,
+        "sugar": 0.6,
+        "fat": 7.2,
+        "sodium": 600.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290006337993"
+    },
+    {
+      "name": "גבינת כנען 5%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 133.0,
+        "protein": 18.6,
+        "carbohydrates": 3.6,
+        "sugar": 3.6,
+        "fat": 5.0,
+        "sodium": 40.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000047546"
+    },
+    {
+      "name": "ללא שומן",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 55.5,
+        "protein": 10.0,
+        "carbohydrates": 3.4,
+        "sugar": 3.1,
+        "fat": 0.0,
+        "sodium": 38.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290110558314"
+    },
+    {
+      "name": "קראנצ' רולס נוגט",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 437.0,
+        "protein": 7.5,
+        "carbohydrates": 68.1,
+        "sugar": 25.0,
+        "fat": 13.4,
+        "sodium": 190.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290109358765"
+    },
+    {
+      "name": "Yogurt Froop 3% - אפרסק פסיפלורה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 87.3,
+        "protein": 4.2,
+        "carbohydrates": 10.4,
+        "sugar": 9.7,
+        "fat": 3.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290102390465"
+    },
+    {
+      "name": "מיץ תפוזים סחוט",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 47.0,
+        "protein": 0.7,
+        "carbohydrates": 10.2,
+        "sugar": 8.2,
+        "fat": 0.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290018925065"
+    },
+    {
+      "name": "לבנה אסלי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 155.0,
+        "protein": 12.0,
+        "carbohydrates": 2.0,
+        "sugar": 1.6,
+        "fat": 11.0,
+        "sodium": 610.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290003075553"
+    },
+    {
+      "name": "Cheerios Multi - דגנים מלאים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 364.0,
+        "protein": 9.4,
+        "carbohydrates": 71.2,
+        "sugar": 17.6,
+        "fat": 4.7,
+        "sodium": 335.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7613034792785"
+    },
+    {
+      "name": "טחינה גולמית מעודנת משומשום מלא",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 647.0,
+        "protein": 24.0,
+        "carbohydrates": 4.0,
+        "sugar": 0.8,
+        "fat": 57.0,
+        "sodium": 20.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290016246445"
+    },
+    {
+      "name": "חזה בקר דק דק דק זוגלובק",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 111.0,
+        "protein": 15.0,
+        "carbohydrates": 6.0,
+        "sugar": 2.0,
+        "fat": 3.0,
+        "sodium": 900.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290012227998"
+    },
+    {
+      "name": "סילאן לחיץ",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 320.0,
+        "protein": 1.0,
+        "carbohydrates": 80.0,
+        "sugar": 75.0,
+        "fat": 0.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000185224"
+    },
+    {
+      "name": "ויטריז משקה אורז עם אגוזי לוז אורגני",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 68.0,
+        "protein": 0.8,
+        "carbohydrates": 10.0,
+        "sugar": 5.0,
+        "fat": 2.6,
+        "sodium": 40.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "8000215204394"
+    },
+    {
+      "name": "עוגיוצ מזרחי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 452.0,
+        "protein": 10.7,
+        "carbohydrates": 56.0,
+        "sugar": 0.0,
+        "fat": 19.0,
+        "sodium": 900.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "0856591000062"
+    },
+    {
+      "name": "סילאן טבעי - יד מרדכי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 304.0,
+        "protein": 0.0,
+        "carbohydrates": 76.0,
+        "sugar": 64.0,
+        "fat": 0.0,
+        "sodium": 11.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290101551263"
+    },
+    {
+      "name": "עמק קלאסית",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 344.0,
+        "protein": 23.0,
+        "carbohydrates": 0.0,
+        "sugar": 0.0,
+        "fat": 28.0,
+        "sodium": 640.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290004125776"
+    },
+    {
+      "name": "יוגורט תנובה BIO 1.5%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 55.3,
+        "protein": 5.2,
+        "carbohydrates": 5.3,
+        "sugar": 5.3,
+        "fat": 1.5,
+        "sodium": 65.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290014758131"
+    },
+    {
+      "name": "רסק תפוח בננה אורגני",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 59.4,
+        "protein": 0.5,
+        "carbohydrates": 15.6,
+        "sugar": 10.8,
+        "fat": 0.2,
+        "sodium": 1.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290013521569"
+    },
+    {
+      "name": "זרעי צ'יאה אורגניים",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 483.0,
+        "protein": 20.0,
+        "carbohydrates": 40.0,
+        "sugar": 0.0,
+        "fat": 27.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290012737534"
+    },
+    {
+      "name": "מיץ תפוחים אורגני 100% טבעי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 45.0,
+        "protein": 0.1,
+        "carbohydrates": 11.0,
+        "sugar": 0.0,
+        "fat": 0.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "8017938005764"
+    },
+    {
+      "name": "מיני קוקיס",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 513.0,
+        "protein": 4.8,
+        "carbohydrates": 65.8,
+        "sugar": 0.0,
+        "fat": 25.3,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290005509445"
+    },
+    {
+      "name": "שוקולד לבן מעולה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 561.0,
+        "protein": 6.1,
+        "carbohydrates": 58.0,
+        "sugar": 58.0,
+        "fat": 34.0,
+        "sodium": 100.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112348548"
+    },
+    {
+      "name": "אורז פרסי מבושל",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 121.0,
+        "protein": 2.5,
+        "carbohydrates": 27.0,
+        "sugar": 0.0,
+        "fat": 0.3,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290017406367"
+    },
+    {
+      "name": "גלידוניות",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 345.0,
+        "protein": 3.8,
+        "carbohydrates": 35.7,
+        "sugar": 30.0,
+        "fat": 20.8,
+        "sodium": 45.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000137513"
+    },
+    {
+      "name": "יופלה דיאטה אננס 0% שומן",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 40.0,
+        "protein": 4.3,
+        "carbohydrates": 4.8,
+        "sugar": 4.5,
+        "fat": 0.0,
+        "sodium": 55.3
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290000051376"
+    },
+    {
+      "name": "משקה סויה במתיקות מופחתת",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 39.0,
+        "protein": 3.3,
+        "carbohydrates": 2.3,
+        "sugar": 2.0,
+        "fat": 1.6,
+        "sodium": 50.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290004130794"
+    },
+    {
+      "name": "טורטית",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 233.0,
+        "protein": 2.9,
+        "carbohydrates": 24.0,
+        "sugar": 15.0,
+        "fat": 13.5,
+        "sodium": 8.5
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290106658479"
+    },
+    {
+      "name": "משקה שקדים ללא תוספת סוכר",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 34.0,
+        "protein": 0.7,
+        "carbohydrates": 0.3,
+        "sugar": 0.0,
+        "fat": 3.0,
+        "sodium": 45.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290110325626"
+    },
+    {
+      "name": "לאבנה פיראוס 9%",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 127.0,
+        "protein": 8.0,
+        "carbohydrates": 3.5,
+        "sugar": 1.0,
+        "fat": 9.0,
+        "sodium": 60.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290004131845"
+    },
+    {
+      "name": "טפנד זיתי קלמטה",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 403.0,
+        "protein": 2.0,
+        "carbohydrates": 3.0,
+        "sugar": 0.0,
+        "fat": 43.0,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290015858229"
+    },
+    {
+      "name": "פרו שייק חלבון מי גבינה עם אפרסק ומנגו",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 54.0,
+        "protein": 7.2,
+        "carbohydrates": 5.2,
+        "sugar": 5.0,
+        "fat": 0.5,
+        "sodium": 59.9
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290112330987"
+    },
+    {
+      "name": "רביולי",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 164.0,
+        "protein": 5.5,
+        "carbohydrates": 31.0,
+        "sugar": 2.8,
+        "fat": 1.7,
+        "sodium": 373.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290105968654"
+    },
+    {
+      "name": "אבקת מרק עוף",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 312.0,
+        "protein": 4.1,
+        "carbohydrates": 65.0,
+        "sugar": 19.0,
+        "fat": 4.0,
+        "sodium": 7650.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290100685341"
+    },
+    {
+      "name": "פסטרמה עוף טוב מהמעשנה מנתח שלם",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 99.0,
+        "protein": 16.0,
+        "carbohydrates": 4.0,
+        "sugar": 1.0,
+        "fat": 2.0,
+        "sodium": 950.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290018237410"
+    },
+    {
+      "name": "קסטה סנקור",
+      "aliases": [],
+      "nutrition_per_100g": {
+        "calories": 223.0,
+        "protein": 4.2,
+        "carbohydrates": 25.5,
+        "sugar": 0.0,
+        "fat": 11.5,
+        "sodium": 0.0
+      },
+      "source": "openfoodfacts",
+      "off_code": "7290002538011"
     }
   ]
 }
