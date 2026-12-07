@@ -10,6 +10,7 @@ GET    /push/cron/meal-reminder     — 12:00 IL — remind users to log meals i
 GET    /push/cron/water-reminder    — 16:00 IL — remind users to log water if empty
 GET    /push/cron/evening-reminder  — 20:00 IL — evening nudge to complete the journal
 GET    /push/cron/weekly-summary    — Sunday 08:00 IL — weekly activity summary
+GET    /push/cron/dispatch          — hourly — reminders at the hour the user chose
 """
 from __future__ import annotations
 
@@ -26,6 +27,7 @@ from app.api.routes.auth import get_current_user
 from app.core.config import settings
 from app.db.database import get_db
 from app.db.models import PushSubscription, User, UserData
+from app.services.reminders import due_kinds, israel_now, sanitize_reminder_times
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +54,38 @@ def _require_cron(x_cron_secret: Annotated[str | None, Header()] = None) -> None
         return  # secret not configured → open in dev
     if x_cron_secret != settings.cron_secret:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid cron secret")
+
+
+def _custom_times(db: Session, user_id: str) -> dict[str, int]:
+    """Reminder hours the user picked in settings ({} when none)."""
+    bucket = (
+        db.query(UserData)
+        .filter(UserData.user_id == user_id, UserData.key == "settings")
+        .first()
+    )
+    if not bucket:
+        return {}
+    try:
+        data = json.loads(bucket.value_json)
+    except Exception:
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return sanitize_reminder_times(data.get("reminderTimes"))
+
+
+def _has_vitamins(db: Session, user_id: str) -> bool:
+    bucket = (
+        db.query(UserData)
+        .filter(UserData.user_id == user_id, UserData.key == "vitamins_config")
+        .first()
+    )
+    if not bucket:
+        return False
+    try:
+        return bool(json.loads(bucket.value_json))
+    except Exception:
+        return False
 
 
 def _has_entries_today(db: Session, user_id: str) -> bool:
@@ -264,6 +298,9 @@ def cron_vitamin_reminder(db: Session = Depends(get_db)) -> dict[str, int]:
     subs = db.query(PushSubscription).all()
     sent = failed = skipped = 0
     for sub in subs:
+        if "vitamins" in _custom_times(db, sub.user_id):
+            skipped += 1  # handled by /cron/dispatch at the hour they chose
+            continue
         # Only notify users who have vitamins configured.
         bucket = (
             db.query(UserData)
@@ -301,6 +338,9 @@ def cron_meal_reminder(db: Session = Depends(get_db)) -> dict[str, int]:
     subs = db.query(PushSubscription).all()
     sent = failed = skipped = 0
     for sub in subs:
+        if "meals" in _custom_times(db, sub.user_id):
+            skipped += 1  # handled by /cron/dispatch at the hour they chose
+            continue
         if _has_entries_today(db, sub.user_id):
             skipped += 1
             continue
@@ -323,6 +363,9 @@ def cron_water_reminder(db: Session = Depends(get_db)) -> dict[str, int]:
     subs = db.query(PushSubscription).all()
     sent = failed = skipped = 0
     for sub in subs:
+        if "water" in _custom_times(db, sub.user_id):
+            skipped += 1  # handled by /cron/dispatch at the hour they chose
+            continue
         if _reached_water_goal_today(db, sub.user_id):
             skipped += 1
             continue
@@ -345,6 +388,9 @@ def cron_evening_reminder(db: Session = Depends(get_db)) -> dict[str, int]:
     subs = db.query(PushSubscription).all()
     sent = failed = skipped = 0
     for sub in subs:
+        if "evening" in _custom_times(db, sub.user_id):
+            skipped += 1  # handled by /cron/dispatch at the hour they chose
+            continue
         # Only remind users who have started tracking, and only when the day
         # does not already look logged.
         progress = _today_progress(db, sub.user_id)
@@ -367,6 +413,8 @@ def cron_weekly_summary(db: Session = Depends(get_db)) -> dict[str, int]:
     subs = db.query(PushSubscription).all()
     sent = failed = 0
     for sub in subs:
+        if "weekly" in _custom_times(db, sub.user_id):
+            continue  # handled by /cron/dispatch at the hour they chose
         ok = _send_push(
             sub,
             title="📊 סיכום שבועי",
@@ -378,3 +426,53 @@ def cron_weekly_summary(db: Session = Depends(get_db)) -> dict[str, int]:
             failed += 1
 
     return {"sent": sent, "failed": failed}
+
+
+def reminder_message(db: Session, user_id: str, kind: str) -> tuple[str, str, str] | None:
+    """(title, body, tag) for one reminder kind, or None when it should be skipped."""
+    if kind == "vitamins":
+        if not _has_vitamins(db, user_id):
+            return None
+        return ("⏰ זמן ויטמינים!", "זכור לקחת את הויטמינים ותוספי התזונה שלך להיום.", "calorie-reminder")
+    if kind == "meals":
+        if _has_entries_today(db, user_id):
+            return None
+        return ("🍽️ זכרת לרשום את הארוחות?", "פתח את היומן והוסף את מה שאכלת היום — זה לוקח שניות!", "meal-reminder")
+    if kind == "water":
+        if _reached_water_goal_today(db, user_id):
+            return None
+        return ("💧 עוד לא הגעת ליעד המים שלך!", "שתה עוד קצת לפני השינה — גוף מימי ישן טוב יותר 😴", "water-reminder")
+    if kind == "evening":
+        progress = _today_progress(db, user_id)
+        message = evening_reminder_message(progress) if progress is not None else None
+        if message is None:
+            return None
+        return (message[0], message[1], "evening-reminder")
+    if kind == "weekly":
+        return ("📊 סיכום שבועי", "בוא לראות איך היה השבוע שלך — מעקב קלוריות, ויטמינים ועוד.", "calorie-reminder")
+    return None
+
+
+def run_dispatch(db: Session, now_il=None, send=None) -> dict[str, int]:
+    """Send the reminders whose user-chosen hour is the current Israel hour."""
+    send = send or _send_push
+    now_il = israel_now(now_il)
+    sent = failed = skipped = 0
+    for sub in db.query(PushSubscription).all():
+        for kind in due_kinds(_custom_times(db, sub.user_id), now_il):
+            message = reminder_message(db, sub.user_id, kind)
+            if message is None:
+                skipped += 1
+                continue
+            title, body, tag = message
+            if send(sub, title=title, body=body, tag=tag):
+                sent += 1
+            else:
+                failed += 1
+    return {"sent": sent, "failed": failed, "skipped": skipped}
+
+
+@router.get("/cron/dispatch", dependencies=[Depends(_require_cron)])
+def cron_dispatch(db: Session = Depends(get_db)) -> dict[str, int]:
+    """Hourly — send reminders for users who picked their own time."""
+    return run_dispatch(db)
