@@ -26,10 +26,15 @@ const meal = (id: string, name: string, calories: number): DailyEntry => ({
 });
 
 describe("QuickAddSheet", () => {
-  it("opens from the persistent + button with the four ways to add", () => {
+  it("opens from the persistent quick-add button, which shows a Hebrew text label", () => {
     render(<QuickAddFab onAdd={() => {}} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "הוספת פריט ליום" }));
+    const fab = screen.getByRole("button", { name: "הוסף ארוחה" });
+    expect(fab).toHaveClass("quick-add-fab");
+    expect(fab).toHaveTextContent("הוסף ארוחה");
+    expect(fab.querySelector(".quick-add-fab-label")).toHaveTextContent("הוסף ארוחה");
+
+    fireEvent.click(fab);
 
     const sheet = screen.getByRole("dialog", { name: "הוספת פריט ליום" });
     expect(sheet).toBeInTheDocument();

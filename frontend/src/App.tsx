@@ -21,7 +21,7 @@ import { usePersonalPlan } from "./hooks/usePersonalPlan";
 import { useDailyTracker } from "./hooks/useDailyTracker";
 import { useVitamins } from "./hooks/useVitamins";
 import { usePushNotifications } from "./hooks/usePushNotifications";
-import { ReminderTimesPanel } from "./components/ReminderTimesPanel";
+import { ReminderTimesSheet } from "./components/ReminderTimesSheet";
 import { applyTheme } from "./hooks/useDarkMode";
 import { useWaterTracker } from "./hooks/useWaterTracker";
 import { useUserSettings } from "./hooks/useUserSettings";
@@ -125,6 +125,7 @@ function AppShell({
   const [onboardingStep, setOnboardingStep] = useState(0);
   const [dontShowOnboardingAgain, setDontShowOnboardingAgain] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [reminderSheetOpen, setReminderSheetOpen] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
   const [planWizardOpen, setPlanWizardOpen] = useState(false);
   const [showActivateCoach, setShowActivateCoach] = useState(false);
@@ -627,10 +628,20 @@ function AppShell({
                 </button>
               )}
               {push.permission !== "unsupported" && push.subscribed && (
-                <ReminderTimesPanel
-                  times={settings.reminderTimes ?? {}}
-                  onChange={(next) => patchSettings({ reminderTimes: next })}
-                />
+                <button
+                  type="button"
+                  className="settings-menu-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setSettingsOpen(false);
+                    setReminderSheetOpen(true);
+                  }}
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: 16, verticalAlign: "middle", marginLeft: 4 }}>
+                    schedule
+                  </span>
+                  זמני תזכורות
+                </button>
               )}
               {/* Coach section separator */}
               <div style={{ height: 1, background: "var(--border)", margin: "4px 0" }} role="separator" />
@@ -1050,6 +1061,13 @@ function AppShell({
           </div>
         </div>
       )}
+
+      <ReminderTimesSheet
+        open={reminderSheetOpen}
+        times={settings.reminderTimes ?? {}}
+        onChange={(next) => patchSettings({ reminderTimes: next })}
+        onClose={() => setReminderSheetOpen(false)}
+      />
 
       {/* כפתור הוספה קבוע — פותח גיליון הוספה מכל מסך (חוץ ממסך המאמן) */}
       {activeTab !== "coach" && (
