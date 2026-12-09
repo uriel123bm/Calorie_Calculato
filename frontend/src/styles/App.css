@@ -7177,3 +7177,453 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 @media (prefers-reduced-motion: no-preference) {
   .tab-panel.active { animation: fade-in 200ms var(--ease-enter); }
 }
+
+/* =========================================================
+   Home v2 — today only + persistent quick add
+   ========================================================= */
+
+.home-page {
+  padding-bottom: calc(var(--nav-h) + 84px);
+}
+
+.home-today-card {
+  margin-top: 4px;
+}
+
+.home-meals-section {
+  margin-top: 14px;
+}
+
+/* ── שורת שתייה קומפקטית ── */
+.water-compact {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.water-compact-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.water-compact-icon {
+  font-size: 22px;
+  color: var(--primary);
+}
+
+.water-compact-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.water-compact-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.water-compact-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--on-surface);
+}
+
+.water-compact-amount {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--on-surface-var);
+  direction: ltr;
+}
+
+.water-compact-bar {
+  margin: 0;
+  height: 6px;
+}
+
+.water-compact-more {
+  padding: 4px;
+  min-width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.water-compact-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.water-compact-quick .water-btn {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.water-compact--open .water-widget {
+  margin-top: 6px;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* ── כפתור הוספה צף ── */
+.quick-add-fab {
+  position: fixed;
+  bottom: calc(var(--nav-h) + 14px);
+  inset-inline-end: 18px;
+  z-index: 55;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(22, 125, 104, .32);
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast);
+}
+
+.quick-add-fab .material-symbols-outlined {
+  font-size: 30px;
+  color: #fff;
+}
+
+.quick-add-fab:active {
+  transform: scale(.94);
+}
+
+/* ── גיליון הוספה תחתון ── */
+.quick-add-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(29, 41, 37, .42);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 calc(var(--nav-h) + 6px);
+}
+
+.quick-add-sheet {
+  width: min(560px, 100%);
+  max-height: 78vh;
+  overflow-y: auto;
+  background: var(--surface-card);
+  border-radius: 24px 24px 0 0;
+  padding: 8px 16px 20px;
+  box-shadow: var(--shadow-depth-3);
+  animation: quick-add-in var(--duration-base) var(--ease-spring);
+}
+
+@keyframes quick-add-in {
+  from { transform: translateY(18px); opacity: .6; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.quick-add-handle {
+  width: 44px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+  margin: 4px auto 10px;
+}
+
+.quick-add-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.quick-add-title {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--on-surface);
+  text-align: center;
+}
+
+.quick-add-head-spacer,
+.quick-add-back,
+.quick-add-close {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex: none;
+}
+
+.quick-add-flash {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-xs);
+  background: var(--primary-soft);
+  color: var(--primary-deep);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.quick-add-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.quick-add-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-low);
+  box-shadow: none;
+  color: var(--on-surface);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--duration-fast), background var(--duration-fast);
+}
+
+.quick-add-option:hover:not(:disabled) {
+  border-color: var(--primary-tint);
+  background: var(--primary-soft);
+}
+
+.quick-add-option:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.quick-add-option-icon {
+  font-size: 24px;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.quick-add-option-label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.quick-add-option-hint {
+  font-size: 11px;
+  color: var(--on-surface-var);
+}
+
+.quick-add-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quick-add-search {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-low);
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.quick-add-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quick-add-list-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+  box-shadow: none;
+  color: var(--on-surface);
+  cursor: pointer;
+  text-align: start;
+}
+
+.quick-add-list-item:hover {
+  background: var(--surface-low);
+}
+
+.quick-add-list-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quick-add-list-cal {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--on-surface-var);
+  flex: none;
+}
+
+.quick-add-list-add {
+  font-size: 22px;
+  color: var(--primary);
+  flex: none;
+}
+
+.quick-add-empty {
+  margin: 0;
+  padding: 14px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-low);
+  color: var(--on-surface-var);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ── Home v2: כרטיס היום קומפקטי יותר ── */
+.home-today-card .tracker-ring-wrap {
+  padding: 10px 12px 12px;
+}
+
+.home-today-card .progress-ring-svg {
+  width: 132px;
+  height: 132px;
+}
+
+.home-today-card .ring-inner {
+  margin-top: -142px;
+  height: 132px;
+}
+
+.home-today-card .ring-calories {
+  font-size: 30px;
+}
+
+.home-today-card .macro-tile {
+  padding: 9px 6px;
+  gap: 4px;
+  border-radius: 16px;
+}
+
+.home-today-card .macro-bento {
+  gap: 8px;
+}
+
+.home-today-card .target-row {
+  margin-bottom: 6px;
+}
+
+.home-today-card .macro-bento-edit-btn {
+  padding: 2px 10px;
+}
+
+/* ── כותרת ארוחות היום: כפתורים בשורה נפרדת כשצריך ── */
+.home-meals-section .tracker-list-header {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.home-meals-section .tracker-list-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+
+.home-meals-section .tracker-list-header-actions .ghost,
+.home-meals-section .tracker-list-header-actions button {
+  font-size: 12px;
+  padding: 4px 10px;
+  min-height: 32px;
+}
+
+/* ── שורת צעדים קומפקטית (עמוד התקדמות) ── */
+.steps-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+}
+
+.steps-row__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.steps-row__icon {
+  font-size: 20px;
+  color: var(--primary);
+}
+
+.steps-row__title {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--on-surface);
+}
+
+.steps-row__value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.steps-row__goal {
+  padding: 4px;
+  min-width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.steps-row__goal .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.steps-row__bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.steps-row__fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 3px;
+  transition: width var(--duration-base) var(--ease-smooth);
+}
+
+.water-compact-bar {
+  background: var(--border);
+}

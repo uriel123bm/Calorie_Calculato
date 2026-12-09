@@ -12,7 +12,11 @@ import {
 import type { BodyOnboarding, UseBodyMetricsResult } from "../hooks/useBodyMetrics";
 import type { BodyCircumferences, BodyMetrics, DayLog, DailyTrackerState, Goal, Sex } from "../types";
 import { GoalTipsCard } from "./GoalTipsCard";
+import { InsightsCard } from "./InsightsCard";
+import { PersonalPlanCard } from "./PersonalPlanCard";
 import { StepsWidget } from "./StepsWidget";
+import { WeeklyChart } from "./WeeklyChart";
+import type { PersonalPlanRecord } from "../types/personalPlan";
 import { todayStr } from "../utils/date";
 import { schedulePush } from "../services/sync";
 import { localDateOffset } from "../utils/coachDays";
@@ -24,6 +28,9 @@ interface Props {
   history: DayLog[];
   onSetSteps?: (steps: number) => void;
   onSetStepsGoal?: (goal: number) => void;
+  /** התוכנית האישית — עברה מבית לעמוד ההתקדמות */
+  personalPlan?: PersonalPlanRecord | null;
+  onOpenPlanWizard?: () => void;
 }
 
 interface WorkoutEntry {
@@ -627,7 +634,7 @@ function CircumferenceChart({ metrics }: { metrics: BodyMetrics }) {
 }
 
 // ── Page ─────────────────────────────────────────────────
-export function ProgressPage({ userId, body, today, history, onSetSteps, onSetStepsGoal }: Props) {
+export function ProgressPage({ userId, body, today, history, onSetSteps, onSetStepsGoal, personalPlan = null, onOpenPlanWizard }: Props) {
   const { metrics, setOnboarding, addWeight, removeWeight, reset } = body;
   const workoutsKey = `user_${userId}:workouts_sync:v1`;
   const workoutsLegacyKey = `user_${userId}:workouts:v1`;
@@ -794,6 +801,7 @@ export function ProgressPage({ userId, body, today, history, onSetSteps, onSetSt
     onSetSteps && onSetStepsGoal ? (
       <>
         <StepsWidget
+          variant="row"
           stepsToday={today.stepsToday}
           stepsGoal={today.stepsGoal}
           onSetSteps={onSetSteps}
@@ -817,6 +825,14 @@ export function ProgressPage({ userId, body, today, history, onSetSteps, onSetSt
             </p>
           </div>
         </div>
+
+        {onOpenPlanWizard && (
+          <PersonalPlanCard
+            plan={personalPlan ?? null}
+            currentTargetCalories={today.targetCalories}
+            onOpenQuestionnaire={onOpenPlanWizard}
+          />
+        )}
 
         {stepsBlock}
 
@@ -908,7 +924,25 @@ export function ProgressPage({ userId, body, today, history, onSetSteps, onSetSt
         </div>
       </div>
 
+      {onOpenPlanWizard && (
+        <PersonalPlanCard
+          plan={personalPlan ?? null}
+          currentTargetCalories={today.targetCalories}
+          onOpenQuestionnaire={onOpenPlanWizard}
+        />
+      )}
+
       {stepsBlock}
+
+      <section className="section">
+        <h2>
+          <span className="material-symbols-outlined">bar_chart</span>
+          7 הימים האחרונים
+        </h2>
+        <WeeklyChart today={today} history={history} showTitle={false} />
+      </section>
+
+      <InsightsCard today={today} history={history} />
 
       {showWeeklyOnboarding && (
         <section className="section weekly-prompt-card">

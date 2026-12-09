@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { AuthPage } from "./components/AuthPage";
 import { DailyTracker } from "./components/DailyTracker";
-import { InsightsCard } from "./components/InsightsCard";
 import { IngredientTable } from "./components/IngredientTable";
 import { JournalPage } from "./components/JournalPage";
 import { MealsSection } from "./components/MealsSection";
@@ -38,10 +37,11 @@ import { divideTotalsByServings } from "./utils/nutritionMath";
 import { exportRecipeCsv } from "./utils/exportCsv";
 import { apiPushSendTest } from "./services/api";
 import { getRecentIngredients } from "./services/recentIngredients";
+import { recentMealsToRepeat } from "./utils/recentMeals";
 import { CoachTabContent } from "./components/coach/CoachTabContent";
 import { AccessRevokedNoticeModal } from "./components/coach/AccessRevokedNoticeModal";
 import { ActivateCoachModal } from "./components/coach/ActivateCoachModal";
-import { StepsWidget } from "./components/StepsWidget";
+import { QuickAddFab } from "./components/QuickAddSheet";
 import { CoachProvider, useCoach } from "./hooks/useCoach";
 
 type TabId = "home" | "recipe" | "meals" | "products" | "progress" | "journal" | "coach";
@@ -696,51 +696,19 @@ function AppShell({
 
         {/* ── HOME ── */}
         {activeTab === "home" && (
-          <>
-            <DailyTracker
-              state={daily.state}
-              history={daily.history}
-              streak={daily.streak}
-              setTarget={daily.setTarget}
-              addEntry={addEntryWithToast}
-              removeEntry={removeEntryWithToast}
-              resetDay={resetDayWithToast}
-              personalPlan={personalPlan.plan}
-              onOpenPlanWizard={openPlanWizard}
-              personalProducts={userProducts.products}
-              goalTipsContext={
-                body.metrics
-                  ? {
-                      goal: body.metrics.goal,
-                      currentWeightKg: body.metrics.currentWeightKg,
-                      goalWeightKg: body.metrics.goalWeightKg ?? null,
-                      heightCm: body.metrics.heightCm,
-                    }
-                  : null
-              }
-              water={water}
-              afterWater={
-                <>
-                  <StepsWidget
-                    stepsToday={daily.state.stepsToday}
-                    stepsGoal={daily.state.stepsGoal}
-                    onSetSteps={daily.setSteps}
-                    onSetGoal={daily.setStepsGoal}
-                  />
-                  <VitaminsSection hook={vitamins} />
-                </>
-              }
-              onDayClick={(date) => {
-                setJournalInitialDate(date);
-                setActiveTab("journal");
-              }}
-              macroTargets={settings.macroTargets}
-              onMacroTargetsChange={(targets) => patchSettings({ macroTargets: targets })}
-            />
-            <div className="page-container" style={{ paddingTop: 0 }}>
-              <InsightsCard today={daily.state} history={daily.history} />
-            </div>
-          </>
+          <DailyTracker
+            state={daily.state}
+            history={daily.history}
+            streak={daily.streak}
+            setTarget={daily.setTarget}
+            addEntry={addEntryWithToast}
+            removeEntry={removeEntryWithToast}
+            resetDay={resetDayWithToast}
+            water={water}
+            afterWater={<VitaminsSection hook={vitamins} />}
+            macroTargets={settings.macroTargets}
+            onMacroTargetsChange={(targets) => patchSettings({ macroTargets: targets })}
+          />
         )}
 
         {/* ── RECIPE ── */}
@@ -921,6 +889,8 @@ function AppShell({
             history={daily.history}
             onSetSteps={daily.setSteps}
             onSetStepsGoal={daily.setStepsGoal}
+            personalPlan={personalPlan.plan}
+            onOpenPlanWizard={openPlanWizard}
           />
         )}
 
@@ -1042,6 +1012,15 @@ function AppShell({
             </p>
           </div>
         </div>
+      )}
+
+      {/* כפתור הוספה קבוע — פותח גיליון הוספה מכל מסך (חוץ ממסך המאמן) */}
+      {activeTab !== "coach" && (
+        <QuickAddFab
+          onAdd={addEntryWithToast}
+          personalProducts={userProducts.products}
+          repeatMeals={recentMealsToRepeat([daily.state, ...daily.history])}
+        />
       )}
 
       {/* Bottom navigation */}
