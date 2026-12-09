@@ -7627,3 +7627,55 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 .water-compact-bar {
   background: var(--border);
 }
+
+/* ── ספרייה: תתי־לשוניות בתוך עמוד אחד ── */
+.library-tabs-wrap {
+  padding-bottom: 0;
+}
+
+.library-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-low);
+  border: 1px solid var(--border);
+}
+
+.library-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--on-surface-var);
+  cursor: pointer;
+  transition: background var(--duration-fast), color var(--duration-fast);
+}
+
+.library-tab .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.library-tab.active {
+  background: var(--surface-card);
+  color: var(--primary);
+  box-shadow: var(--shadow-soft);
+}
+
+/* תתי־לשוניות הספרייה צמודות לתוכן שאחריהן */
+.library-page > .library-tabs-wrap {
+  padding-bottom: 0 !important;
+}
+
+.library-page > .library-tabs-wrap + .page-container,
+.library-page .library-tabs + .page-container {
+  padding-top: 4px !important;
+}
