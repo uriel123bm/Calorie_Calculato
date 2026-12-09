@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useCoach } from "../../hooks/useCoach";
 import { EmptyState, LoadingSkeleton, StatCard, StatusBadge } from "../ui";
+import { CoachOverviewList } from "./CoachOverviewList";
+import { GoalNoticesBanner } from "./GoalNoticesBanner";
 import { InviteTraineeModal } from "./InviteTraineeModal";
 import { TraineeDashboard } from "./TraineeDashboard";
+import { buildTraineeTodayRows } from "../../utils/coachOverview";
 import type { TraineeListItem } from "../../services/coachApi";
 
 interface CoachDashboardProps {
@@ -16,6 +19,11 @@ export function CoachDashboard({ onActivateCoach }: CoachDashboardProps) {
     coachProfile,
     trainees,
     traineesLoading,
+    traineesOverview,
+    traineesOverviewLoading,
+    refreshOverview,
+    goalNotices,
+    acknowledgeGoalNotice,
     coachInvitations,
     invitationsLoading,
     refreshTrainees,
@@ -30,6 +38,7 @@ export function CoachDashboard({ onActivateCoach }: CoachDashboardProps) {
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [selectedTrainee, setSelectedTrainee] = useState<TraineeListItem | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   // Accepted invites for people already in the trainee list stay off this
   // panel — removing the trainee cleans them up server-side in one action.
@@ -44,6 +53,8 @@ export function CoachDashboard({ onActivateCoach }: CoachDashboardProps) {
       return true;
     });
   }, [coachInvitations, trainees]);
+
+  const todayRows = useMemo(() => buildTraineeTodayRows(traineesOverview), [traineesOverview]);
 
   const handleRemoveTrainee = async (trainee: TraineeListItem) => {
     if (!window.confirm(`להסיר את ${trainee.username} מרשימת המתאמנים?\nהגישה לנתונים תיפסק מיד.`)) {
@@ -73,12 +84,22 @@ export function CoachDashboard({ onActivateCoach }: CoachDashboardProps) {
     }
   };
 
+  const handleRefreshAll = async () => {
+    setRefreshing(true);
+    try {
+      await Promise.all([refreshTrainees(), refreshOverview(), refreshCoachInvitations()]);
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
   useEffect(() => {
     if (isCoach) {
       void refreshTrainees();
+      void refreshOverview();
       void refreshCoachInvitations();
     }
-  }, [isCoach, refreshTrainees, refreshCoachInvitations]);
+  }, [isCoach, refreshTrainees, refreshOverview, refreshCoachInvitations]);
 
   if (profileLoading) {
     return (
@@ -183,16 +204,36 @@ export function CoachDashboard({ onActivateCoach }: CoachDashboardProps) {
         <StatCard icon="schedule" value={pendingInvitations.length} label="הזמנות ממתינות" />
       </div>
 
-      {/* Active trainees */}
-      <div className="section animate-enter" style={{ animationDelay: "80ms" }}>
-        <h2 style={{ marginBottom: 14 }}>
-          <span className="material-symbols-outlined">group</span>
-          המתאמנים שלי
-        </h2>
+      {/* Goal answers from trainees */}
+      <GoalNoticesBanner notices={goalNotices} onAcknowledge={(id) => void acknowledgeGoalNotice(id)} />
 
-        {traineesLoading ? (
+      {/* Today's snapshot of every trainee */}
+      <div className="section animate-enter" style={{ animationDelay: "80ms" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+          <h2 style={{ margin: 0 }}>
+            <span className="material-symbols-outlined">today</span>
+            היום במבט
+          </h2>
+          <button
+            type="button"
+            className="ghost"
+            onClick={() => void handleRefreshAll()}
+            disabled={refreshing}
+            aria-label="רענן נתוני מתאמנים"
+            style={{ padding: "4px 10px", fontSize: 13 }}
+          >
+            <span
+              className="material-symbols-outlined"
+              style={{ fontSize: 16, animation: refreshing ? "spin 1s linear infinite" : "none" }}
+            >
+              refresh
+            </span>
+          </button>
+        </div>
+
+        {traineesLoading && trainees.length === 0 ? (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {[1, 2, 3].map((n) => <LoadingSkeleton key={n} height={68} borderRadius={14} />)}
+            {[1, 2, 3].map((n) => <LoadingSkeleton key={n} height={104} borderRadius={14} />)}
           </div>
         ) : trainees.length === 0 ? (
           <EmptyState
@@ -206,54 +247,14 @@ export function CoachDashboard({ onActivateCoach }: CoachDashboardProps) {
             }
           />
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {trainees.map((trainee) => (
-              <div
-                key={trainee.trainee_id}
-                className="premium-card"
-                style={{ padding: "14px 16px", display: "flex", alignItems: "center", gap: 12 }}
-              >
-                <button
-                  type="button"
-                  style={{
-                    border: "none", background: "transparent", cursor: "pointer",
-                    textAlign: "right", padding: 0, display: "flex", alignItems: "center",
-                    gap: 14, flex: 1, minWidth: 0, color: "inherit", font: "inherit",
-                  }}
-                  onClick={() => setSelectedTrainee(trainee)}
-                >
-                  <div style={{
-                    width: 44, height: 44, borderRadius: "50%",
-                    background: "var(--coach-soft)",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    flexShrink: 0
-                  }}>
-                    <span className="material-symbols-outlined" style={{ color: "var(--coach-accent)", fontSize: 24 }}>person</span>
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 700, fontSize: 15 }}>{trainee.username}</div>
-                    <div style={{ fontSize: 12, color: "var(--on-surface-var)", marginTop: 2 }}>{trainee.email}</div>
-                  </div>
-                  <StatusBadge status="active" />
-                  <span className="material-symbols-outlined" style={{ color: "var(--outline)", fontSize: 20 }}>chevron_left</span>
-                </button>
-                <button
-                  type="button"
-                  className="ghost"
-                  style={{ fontSize: 12, padding: "6px 10px", color: "var(--danger)", borderColor: "var(--danger)", flexShrink: 0 }}
-                  disabled={busyId === trainee.relationship_id}
-                  aria-label={`הסר את ${trainee.username}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    void handleRemoveTrainee(trainee);
-                  }}
-                >
-                  <span className="material-symbols-outlined" style={{ fontSize: 16 }}>person_remove</span>
-                  הסר
-                </button>
-              </div>
-            ))}
-          </div>
+          <CoachOverviewList
+            trainees={trainees}
+            rows={todayRows}
+            loading={traineesOverviewLoading}
+            busyId={busyId}
+            onSelect={setSelectedTrainee}
+            onRemove={(trainee) => void handleRemoveTrainee(trainee)}
+          />
         )}
       </div>
 
@@ -270,8 +271,8 @@ export function CoachDashboard({ onActivateCoach }: CoachDashboardProps) {
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {visibleInvitations.slice(0, 10).map((inv) => (
                 <div key={inv.id} className="premium-card" style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px" }}>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 14, fontWeight: 600 }}>{inv.trainee_email}</div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 14, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis" }}>{inv.trainee_email}</div>
                     <div style={{ fontSize: 12, color: "var(--on-surface-var)", marginTop: 2 }}>
                       {new Date(inv.created_at).toLocaleDateString("he-IL")}
                     </div>
@@ -306,10 +307,7 @@ export function CoachDashboard({ onActivateCoach }: CoachDashboardProps) {
       {showInviteModal && (
         <InviteTraineeModal
           onClose={() => setShowInviteModal(false)}
-          onSend={async (email, message) => {
-            await sendCoachInvitation(email, message);
-            setShowInviteModal(false);
-          }}
+          onSend={sendCoachInvitation}
         />
       )}
     </div>

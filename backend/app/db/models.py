@@ -255,3 +255,41 @@ class CoachingGoal(Base):
         DateTime(timezone=True), default=_utcnow, nullable=False
     )
     responded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class CoachingGoalNotice(Base):
+    """In-app notice for a coach when a trainee answers a proposed goal.
+
+    Mirrors CoachingAccessNotice: the coach sees it until they acknowledge it,
+    and a best-effort Web Push is sent alongside.
+    """
+
+    __tablename__ = "coaching_goal_notices"
+    __table_args__ = (
+        Index("ix_cgn_recipient_ack", "recipient_user_id", "acknowledged_at"),
+    )
+
+    id: Mapped[str] = mapped_column(
+        String(36), primary_key=True, default=lambda: str(uuid.uuid4())
+    )
+    recipient_user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    relationship_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("coaching_relationships.id", ondelete="CASCADE"), nullable=False
+    )
+    goal_id: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("coaching_goals.id", ondelete="SET NULL"), nullable=True
+    )
+    # kind: goal_accepted | goal_rejected
+    kind: Mapped[str] = mapped_column(String(32), nullable=False)
+    trainee_username: Mapped[str] = mapped_column(String(64), nullable=False)
+    goal_type: Mapped[str] = mapped_column(String(30), nullable=False)
+    target_value: Mapped[float] = mapped_column(nullable=False)
+    unit: Mapped[str] = mapped_column(String(20), nullable=False, default="kcal")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, nullable=False
+    )
+    acknowledged_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )

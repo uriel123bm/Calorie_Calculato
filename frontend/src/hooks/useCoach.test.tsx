@@ -18,6 +18,9 @@ const api = vi.hoisted(() => ({
   cancelInvitation: vi.fn(),
   acceptInvitation: vi.fn(),
   sendInvitation: vi.fn(),
+  getTraineesOverview: vi.fn().mockResolvedValue([]),
+  listGoalNotices: vi.fn().mockResolvedValue([]),
+  acknowledgeGoalNotice: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock("../services/coachApi", () => ({
@@ -78,6 +81,9 @@ describe("CoachProvider", () => {
     api.listMyGoals.mockResolvedValue([]);
     api.acceptGoal.mockResolvedValue(undefined);
     api.rejectGoal.mockResolvedValue(undefined);
+    api.getTraineesOverview.mockResolvedValue([]);
+    api.listGoalNotices.mockResolvedValue([]);
+    api.acknowledgeGoalNotice.mockResolvedValue(undefined);
   });
 
   it("shares coach activation with every consumer", async () => {

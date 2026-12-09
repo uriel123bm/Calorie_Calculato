@@ -42,6 +42,8 @@ export interface Invitation {
   message: string | null;
   coach_username?: string | null;
   coach_email?: string | null;
+  /** One-time invite token, returned only by the create call. */
+  token?: string | null;
 }
 
 export interface Relationship {
@@ -269,4 +271,63 @@ export async function acceptGoal(goalId: string): Promise<void> {
 
 export async function rejectGoal(goalId: string): Promise<void> {
   await client.post(`/trainee/goals/${goalId}/reject`);
+}
+
+// ---------------------------------------------------------------------------
+// Coach overview — every trainee's today, in one request
+// ---------------------------------------------------------------------------
+
+export interface TraineeOverviewItem {
+  relationship_id: string;
+  trainee_id: string;
+  username: string;
+  email: string;
+  /** Raw tracker blob (today's day log). */
+  tracker: string | null;
+  /** Last week of the history blob. */
+  recent_history: string | null;
+  updated_at: string | null;
+  goals: CoachingGoal[];
+}
+
+export async function getTraineesOverview(): Promise<TraineeOverviewItem[]> {
+  const r = await client.get<TraineeOverviewItem[]>("/coach/trainees/overview");
+  return r.data;
+}
+
+// ---------------------------------------------------------------------------
+// Invitation links
+// ---------------------------------------------------------------------------
+
+/** Resolve a shared invite link (`?invite=<token>`) for the signed-in trainee. */
+export async function getInvitationByToken(token: string): Promise<Invitation> {
+  const r = await client.get<Invitation>(`/trainee/invitations/by-token/${encodeURIComponent(token)}`);
+  return r.data;
+}
+
+// ---------------------------------------------------------------------------
+// Goal response notices — coach side
+// ---------------------------------------------------------------------------
+
+export type GoalNoticeKind = "goal_accepted" | "goal_rejected";
+
+export interface GoalNotice {
+  id: string;
+  relationship_id: string;
+  goal_id: string | null;
+  kind: GoalNoticeKind;
+  trainee_username: string;
+  goal_type: GoalType;
+  target_value: number;
+  unit: string;
+  created_at: string;
+}
+
+export async function listGoalNotices(): Promise<GoalNotice[]> {
+  const r = await client.get<GoalNotice[]>("/coaching/goal-notices");
+  return r.data;
+}
+
+export async function acknowledgeGoalNotice(noticeId: string): Promise<void> {
+  await client.post(`/coaching/goal-notices/${noticeId}/ack`);
 }

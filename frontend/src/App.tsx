@@ -39,6 +39,7 @@ import { apiPushSendTest } from "./services/api";
 import { getRecentIngredients } from "./services/recentIngredients";
 import { recentMealsToRepeat } from "./utils/recentMeals";
 import { CoachTabContent } from "./components/coach/CoachTabContent";
+import { InviteLinkHandler } from "./components/coach/InviteLinkHandler";
 import { AccessRevokedNoticeModal } from "./components/coach/AccessRevokedNoticeModal";
 import { ActivateCoachModal } from "./components/coach/ActivateCoachModal";
 import { QuickAddFab } from "./components/QuickAddSheet";
@@ -137,11 +138,14 @@ function AppShell({
     activateCoach,
     deactivateCoach,
     myInvitations,
+    goalNotices,
     pendingAccessNotice,
     acknowledgeAccessNotice,
   } = useCoach();
 
   const pendingInvitationCount = myInvitations.filter((i) => i.status === "pending").length;
+  // A coach also gets pinged when a trainee answers a proposed goal.
+  const goalNoticeCount = goalNotices.length;
 
   const recipe        = useIngredientRows(DEFAULT_ROW_COUNT);
   const daily         = useDailyTracker(userId);
@@ -1078,6 +1082,9 @@ function AppShell({
         />
       )}
 
+      {/* Shared invitation link (?invite=<token>) */}
+      <InviteLinkHandler onOpenCoachTab={() => setActiveTab("coach")} />
+
       {/* Bottom navigation */}
       <nav className="bottom-nav">
         {TABS.map((tab) => {
@@ -1094,8 +1101,8 @@ function AppShell({
             ? isCoach ? "supervisor_account" : "person_add"
             : tab.icon;
 
-          // Badge count: pending invitations for non-coaches
-          const badgeCount = isCoachTab && !isCoach ? pendingInvitationCount : 0;
+          // Badge count: incoming invitations (everyone) + goal answers (coaches)
+          const badgeCount = isCoachTab ? pendingInvitationCount + goalNoticeCount : 0;
 
           return (
             <button

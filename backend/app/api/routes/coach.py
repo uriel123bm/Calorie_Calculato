@@ -31,6 +31,7 @@ from app.db.database import get_db
 from app.db.models import (
     CoachingAccessNotice,
     CoachingGoal,
+    CoachingGoalNotice,
     CoachingInvitation,
     CoachingRelationship,
     CoachProfile,
@@ -44,12 +45,14 @@ from app.models.coach import (
     CoachProfileCreate,
     CoachProfileOut,
     GoalCreate,
+    GoalNoticeOut,
     GoalOut,
     InvitationCreate,
     InvitationOut,
     NotifyTraineeRequest,
     RelationshipOut,
     TraineeListItem,
+    TraineeOverviewItem,
     TraineeSyncBuckets,
 )
 
@@ -57,6 +60,17 @@ router = APIRouter(tags=["coaching"])
 
 INVITATION_TTL_DAYS = 7
 COACH_READABLE_BUCKETS = {"tracker", "history", "meals", "body", "personal_plan", "workouts"}
+# How much history the coach overview ships per trainee (today + recent days).
+OVERVIEW_HISTORY_DAYS = 7
+
+GOAL_TYPE_LABELS = {
+    "calories": "קלוריות",
+    "protein": "חלבון",
+    "carbs": "פחמימות",
+    "fat": "שומן",
+    "consistency": "עקביות",
+    "steps": "צעדים",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -169,6 +183,77 @@ def _best_effort_push(
         db.commit()
     except Exception:
         db.rollback()
+
+
+def _trim_history(raw: str | None, days: int = OVERVIEW_HISTORY_DAYS) -> str | None:
+    """Keep only the most recent `days` days of a synced history blob.
+
+    The blob is either a list of day objects with a `date` field or a mapping
+    keyed by date; both shapes are preserved so the client parser still works.
+    """
+    import json as _json
+
+    if not raw:
+        return None
+    try:
+        parsed = _json.loads(raw)
+    except (TypeError, ValueError):
+        return None
+    cutoff = (_utcnow() - timedelta(days=days)).strftime("%Y-%m-%d")
+    if isinstance(parsed, list):
+        kept: object = [
+            item
+            for item in parsed
+            if isinstance(item, dict) and str(item.get("date", "")) >= cutoff
+        ]
+    elif isinstance(parsed, dict):
+        kept = {key: value for key, value in parsed.items() if str(key) >= cutoff}
+    else:
+        return None
+    return _json.dumps(kept, ensure_ascii=False)
+
+
+def _goal_label(goal: CoachingGoal) -> str:
+    """Human-readable goal value for pushes and notices."""
+    value = f"{goal.target_value:g}"
+    if goal.goal_type == "calories":
+        return f"{value} קלוריות"
+    if goal.goal_type == "steps":
+        return f"{value} צעדים"
+    return f"{value} {goal.unit or 'גרם'}"
+
+
+def _notify_coach_of_goal_response(
+    db: Session,
+    *,
+    goal: CoachingGoal,
+    coach_id: str,
+    trainee_username: str,
+    accepted: bool,
+) -> None:
+    """Record an in-app notice and best-effort push for the coach."""
+    db.add(
+        CoachingGoalNotice(
+            recipient_user_id=coach_id,
+            relationship_id=goal.relationship_id,
+            goal_id=goal.id,
+            kind="goal_accepted" if accepted else "goal_rejected",
+            trainee_username=trainee_username,
+            goal_type=goal.goal_type,
+            target_value=goal.target_value,
+            unit=goal.unit,
+        )
+    )
+    db.commit()
+    verb = "אישר" if accepted else "דחה"
+    label = GOAL_TYPE_LABELS.get(goal.goal_type, goal.goal_type)
+    _best_effort_push(
+        db,
+        user_id=coach_id,
+        title=f"{trainee_username} {verb} יעד",
+        body=f"{label}: {_goal_label(goal)}",
+        tag="coach-goal-response",
+    )
 
 
 def _get_active_relationship(db: Session, coach_id: str, trainee_id: str) -> CoachingRelationship:
@@ -419,8 +504,21 @@ def send_invitation(
     out = InvitationOut.model_validate(inv)
     out.coach_username = current_user.username
     out.coach_email = current_user.email
-    # The raw_token is returned only here — not stored anywhere
-    # Frontend should display it or construct an invitation link
+    # The raw token is returned only here — only its hash is stored. The coach
+    # shares it as an invitation link (frontend builds the URL).
+    out.token = raw_token
+
+    if trainee_user is not None:
+        _best_effort_push(
+            db,
+            user_id=trainee_user.id,
+            title="קיבלת הזמנה ממאמן",
+            body=(
+                f"{current_user.username} הזמין אותך למרחב האימון שלו. "
+                "אפשר לאשר או לדחות בלשונית מאמן."
+            ),
+            tag="coach-invitation",
+        )
     return out
 
 
@@ -490,6 +588,52 @@ def list_trainee_invitations(
             out.coach_email = coach.email
         result.append(out)
     return result
+
+
+@router.get("/trainee/invitations/by-token/{token}", response_model=InvitationOut)
+def get_invitation_by_token(
+    token: str,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Session = Depends(get_db),
+) -> InvitationOut:
+    """Resolve a shared invitation link (`?invite=<token>`) for the trainee.
+
+    The token proves the link came from the coach's invitation, but the
+    invitation stays bound to the email it was addressed to: only that account
+    can resolve or accept it.
+    """
+    _expire_stale_invitations(db, trainee_email=current_user.email.lower())
+    inv = db.scalar(
+        select(CoachingInvitation).where(
+            CoachingInvitation.token_hash == _hash_token(token)
+        )
+    )
+    if inv is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="קישור ההזמנה אינו תקף",
+        )
+    if inv.trainee_email.strip().lower() != current_user.email.lower():
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=(
+                f"ההזמנה נשלחה לכתובת {inv.trainee_email}. "
+                "כדי לאשר אותה יש להתחבר עם אותה כתובת."
+            ),
+        )
+    if inv.status == "expired":
+        raise HTTPException(status_code=status.HTTP_410_GONE, detail="ההזמנה פגה תוקף")
+    if inv.status != "pending":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"ההזמנה כבר בסטטוס '{inv.status}'",
+        )
+    out = InvitationOut.model_validate(inv)
+    coach = db.get(User, inv.coach_id)
+    if coach is not None:
+        out.coach_username = coach.username
+        out.coach_email = coach.email
+    return out
 
 
 @router.post("/trainee/invitations/{invitation_id}/accept", response_model=RelationshipOut)
@@ -844,6 +988,82 @@ def list_trainees(
     return result
 
 
+@router.get("/coach/trainees/overview", response_model=list[TraineeOverviewItem])
+def trainees_overview(
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Session = Depends(get_db),
+) -> list[TraineeOverviewItem]:
+    """Today's snapshot of every active trainee, in one request.
+
+    Returns the tracker blob plus the last week of history per trainee so the
+    coach screen can show calories vs goal, protein and steps without one
+    request per trainee. Same authorisation as the per-trainee sync endpoint:
+    coach profile + active relationship, and only COACH_READABLE_BUCKETS.
+    """
+    _get_coach_profile(db, current_user.id)
+    relationships = db.scalars(
+        select(CoachingRelationship)
+        .where(
+            CoachingRelationship.coach_id == current_user.id,
+            CoachingRelationship.status == "active",
+        )
+        .order_by(CoachingRelationship.started_at.desc())
+    ).all()
+    if not relationships:
+        return []
+
+    trainee_ids = [rel.trainee_id for rel in relationships]
+    users = {
+        user.id: user
+        for user in db.scalars(select(User).where(User.id.in_(trainee_ids))).all()
+    }
+    rows = db.scalars(
+        select(UserData).where(
+            UserData.user_id.in_(trainee_ids),
+            UserData.key.in_({"tracker", "history"}),
+        )
+    ).all()
+    buckets: dict[str, dict[str, UserData]] = {}
+    for row in rows:
+        buckets.setdefault(row.user_id, {})[row.key] = row
+
+    rel_ids = [rel.id for rel in relationships]
+    goals = db.scalars(
+        select(CoachingGoal)
+        .where(CoachingGoal.relationship_id.in_(rel_ids))
+        .order_by(CoachingGoal.created_at.desc())
+    ).all()
+    goals_by_rel: dict[str, list[CoachingGoal]] = {}
+    for goal in goals:
+        goals_by_rel.setdefault(goal.relationship_id, []).append(goal)
+
+    items: list[TraineeOverviewItem] = []
+    for rel in relationships:
+        trainee = users.get(rel.trainee_id)
+        if trainee is None or not trainee.is_active:
+            continue
+        trainee_buckets = buckets.get(rel.trainee_id, {})
+        tracker_row = trainee_buckets.get("tracker")
+        history_row = trainee_buckets.get("history")
+        updated_at = max(
+            (row.updated_at for row in trainee_buckets.values() if row.updated_at is not None),
+            default=None,
+        )
+        items.append(
+            TraineeOverviewItem(
+                relationship_id=rel.id,
+                trainee_id=trainee.id,
+                username=trainee.username,
+                email=trainee.email,
+                tracker=tracker_row.value_json if tracker_row else None,
+                recent_history=_trim_history(history_row.value_json if history_row else None),
+                updated_at=updated_at,
+                goals=[GoalOut.model_validate(g) for g in goals_by_rel.get(rel.id, [])[:20]],
+            )
+        )
+    return items
+
+
 @router.get("/coach/trainees/{trainee_id}/profile")
 def get_trainee_profile(
     trainee_id: str,
@@ -1049,27 +1269,49 @@ def list_my_goals(
     )
 
 
-@router.post("/trainee/goals/{goal_id}/accept", status_code=status.HTTP_204_NO_CONTENT)
-def accept_goal(
+def _respond_to_goal(
+    db: Session,
+    *,
     goal_id: str,
-    current_user: Annotated[User, Depends(get_current_user)],
-    db: Session = Depends(get_db),
+    trainee: User,
+    accepted: bool,
 ) -> None:
+    """Mark a proposed goal answered and tell the coach about it."""
     goal = db.scalar(
         select(CoachingGoal)
         .join(CoachingRelationship, CoachingGoal.relationship_id == CoachingRelationship.id)
         .where(
             CoachingGoal.id == goal_id,
-            CoachingRelationship.trainee_id == current_user.id,
+            CoachingRelationship.trainee_id == trainee.id,
             CoachingRelationship.status == "active",
             CoachingGoal.status == "proposed",
         )
     )
     if goal is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="יעד לא נמצא")
-    goal.status = "accepted"
+    goal.status = "accepted" if accepted else "rejected"
     goal.responded_at = _utcnow()
+
+    rel = db.get(CoachingRelationship, goal.relationship_id)
+    coach_id = rel.coach_id if rel is not None else None
     db.commit()
+    if coach_id is not None:
+        _notify_coach_of_goal_response(
+            db,
+            goal=goal,
+            coach_id=coach_id,
+            trainee_username=trainee.username,
+            accepted=accepted,
+        )
+
+
+@router.post("/trainee/goals/{goal_id}/accept", status_code=status.HTTP_204_NO_CONTENT)
+def accept_goal(
+    goal_id: str,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Session = Depends(get_db),
+) -> None:
+    _respond_to_goal(db, goal_id=goal_id, trainee=current_user, accepted=True)
 
 
 @router.post("/trainee/goals/{goal_id}/reject", status_code=status.HTTP_204_NO_CONTENT)
@@ -1078,18 +1320,48 @@ def reject_goal(
     current_user: Annotated[User, Depends(get_current_user)],
     db: Session = Depends(get_db),
 ) -> None:
-    goal = db.scalar(
-        select(CoachingGoal)
-        .join(CoachingRelationship, CoachingGoal.relationship_id == CoachingRelationship.id)
-        .where(
-            CoachingGoal.id == goal_id,
-            CoachingRelationship.trainee_id == current_user.id,
-            CoachingRelationship.status == "active",
-            CoachingGoal.status == "proposed",
+    _respond_to_goal(db, goal_id=goal_id, trainee=current_user, accepted=False)
+
+
+# ---------------------------------------------------------------------------
+# Goal response notices — coach side
+# ---------------------------------------------------------------------------
+
+@router.get("/coaching/goal-notices", response_model=list[GoalNoticeOut])
+def list_goal_notices(
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Session = Depends(get_db),
+) -> list[CoachingGoalNotice]:
+    """Unacknowledged "trainee answered a goal" notices for this coach."""
+    return list(
+        db.scalars(
+            select(CoachingGoalNotice)
+            .where(
+                CoachingGoalNotice.recipient_user_id == current_user.id,
+                CoachingGoalNotice.acknowledged_at.is_(None),
+            )
+            .order_by(CoachingGoalNotice.created_at.asc())
+        ).all()
+    )
+
+
+@router.post(
+    "/coaching/goal-notices/{notice_id}/ack",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def acknowledge_goal_notice(
+    notice_id: str,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Session = Depends(get_db),
+) -> None:
+    notice = db.scalar(
+        select(CoachingGoalNotice).where(
+            CoachingGoalNotice.id == notice_id,
+            CoachingGoalNotice.recipient_user_id == current_user.id,
         )
     )
-    if goal is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="יעד לא נמצא")
-    goal.status = "rejected"
-    goal.responded_at = _utcnow()
-    db.commit()
+    if notice is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="הודעה לא נמצאה")
+    if notice.acknowledged_at is None:
+        notice.acknowledged_at = _utcnow()
+        db.commit()
