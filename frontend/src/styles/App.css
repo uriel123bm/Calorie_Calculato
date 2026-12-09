@@ -7274,33 +7274,70 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   background: transparent;
 }
 
-/* ── כפתור הוספה צף ── */
+/* ── כפתור הוספה צף (extended FAB: אייקון + תווית) ── */
 .quick-add-fab {
   position: fixed;
   bottom: calc(var(--nav-h) + 14px);
-  inset-inline-end: 18px;
+  inset-inline-end: 16px;
   z-index: 55;
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  border: none;
-  background: var(--primary);
-  color: #fff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
+  height: 56px;
+  max-width: calc(100vw - 32px);
+  padding-inline: 16px 20px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  white-space: nowrap;
   box-shadow: 0 8px 20px rgba(22, 125, 104, .32);
   cursor: pointer;
   transition: transform var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast);
 }
 
-.quick-add-fab .material-symbols-outlined {
-  font-size: 30px;
+.quick-add-fab .material-symbols-outlined,
+.quick-add-fab-icon {
+  font-size: 24px;
   color: #fff;
+  flex: none;
+}
+
+.quick-add-fab-label {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .quick-add-fab:active {
   transform: scale(.94);
+}
+
+/* מסכים צרים (360–390px): כפתור קומפקטי כדי שלא יכסה תוכן */
+@media (max-width: 400px) {
+  .quick-add-fab {
+    height: 52px;
+    gap: 4px;
+    padding-inline: 14px 16px;
+  }
+
+  .quick-add-fab .material-symbols-outlined,
+  .quick-add-fab-icon {
+    font-size: 22px;
+  }
+
+  .quick-add-fab-label {
+    font-size: 14px;
+  }
+}
+
+/* שומרים מקום בתחתית העמוד כדי שהכפתור לא יכסה תוכן */
+.app-pages .page-container {
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 88px) !important;
 }
 
 /* ── גיליון הוספה תחתון ── */
@@ -7678,4 +7715,102 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 .library-page > .library-tabs-wrap + .page-container,
 .library-page .library-tabs + .page-container {
   padding-top: 4px !important;
+}
+
+/* =========================================================
+   זמני תזכורות — גיליון נפרד מתפריט ההגדרות
+   ========================================================= */
+
+.reminder-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(29, 41, 37, .42);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 calc(var(--nav-h) + 6px);
+}
+
+.reminder-sheet {
+  width: min(560px, 100%);
+  max-height: 82vh;
+  overflow-y: auto;
+  background: var(--surface-card);
+  border-radius: 24px 24px 0 0;
+  padding: 14px 16px calc(20px + env(safe-area-inset-bottom));
+  box-shadow: var(--shadow-depth-3);
+  animation: quick-add-in var(--duration-base) var(--ease-spring);
+}
+
+.reminder-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.reminder-sheet-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--on-surface);
+}
+
+.reminder-sheet-close {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.reminder-times {
+  display: grid;
+  gap: 10px;
+}
+
+.reminder-times-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--on-surface);
+  opacity: .72;
+}
+
+.reminder-row {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.reminder-row-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.reminder-row-select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 42px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-low);
+  color: var(--on-surface);
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+/* מסך רחב: התווית והבורר באותה שורה */
+@media (min-width: 420px) {
+  .reminder-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 190px);
+    align-items: center;
+  }
 }

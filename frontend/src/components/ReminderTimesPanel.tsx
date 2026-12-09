@@ -15,18 +15,25 @@ interface Props {
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 
+/**
+ * The five reminder-time pickers. Rendered inside the "זמני תזכורות" sheet so
+ * each picker gets a full-width row instead of a clipped select in the menu.
+ */
 export function ReminderTimesPanel({ times, onChange }: Props) {
   const handle = (kind: ReminderKind, value: string) => {
     onChange(withReminderHour(times, kind, value === "" ? null : Number(value)));
   };
 
   return (
-    <div className="reminder-times" style={{ padding: "8px 12px", display: "grid", gap: 8 }}>
-      <strong style={{ fontSize: 13 }}>זמני תזכורות (שעון ישראל)</strong>
+    <div className="reminder-times">
+      <p className="reminder-times-note">
+        השעות לפי שעון ישראל. כל תזכורת נשלחת בסביבות השעה שנבחרה.
+      </p>
       {REMINDER_KINDS.map((kind) => (
-        <label key={kind} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13 }}>
-          <span>{REMINDER_LABELS[kind]}</span>
+        <label key={kind} className="reminder-row">
+          <span className="reminder-row-label">{REMINDER_LABELS[kind]}</span>
           <select
+            className="reminder-row-select"
             aria-label={REMINDER_LABELS[kind]}
             value={times[kind] === undefined ? "" : String(times[kind])}
             onChange={(e) => handle(kind, e.target.value)}
@@ -40,7 +47,6 @@ export function ReminderTimesPanel({ times, onChange }: Props) {
           </select>
         </label>
       ))}
-      <span style={{ fontSize: 11, opacity: 0.7 }}>התזכורת נשלחת בסביבות השעה שנבחרה.</span>
     </div>
   );
 }

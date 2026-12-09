@@ -295,7 +295,10 @@ export function QuickAddSheet({
   );
 }
 
-/** The persistent "+" button, with its sheet. */
+/** Label of the persistent quick-add button: icon + text so the action is obvious. */
+export const QUICK_ADD_FAB_LABEL = "הוסף ארוחה";
+
+/** The persistent quick-add button (icon + Hebrew label), with its sheet. */
 export function QuickAddFab({ onAdd, personalProducts = [], repeatMeals = [] }: FabProps) {
   const [open, setOpen] = useState(false);
 
@@ -305,10 +308,13 @@ export function QuickAddFab({ onAdd, personalProducts = [], repeatMeals = [] }: 
         type="button"
         className="quick-add-fab"
         onClick={() => setOpen(true)}
-        aria-label="הוספת פריט ליום"
-        title="הוספת פריט ליום"
+        aria-label={QUICK_ADD_FAB_LABEL}
+        title={QUICK_ADD_FAB_LABEL}
       >
-        <span className="material-symbols-outlined">add</span>
+        <span className="material-symbols-outlined quick-add-fab-icon" aria-hidden="true">
+          add
+        </span>
+        <span className="quick-add-fab-label">{QUICK_ADD_FAB_LABEL}</span>
       </button>
       <QuickAddSheet
         open={open}
