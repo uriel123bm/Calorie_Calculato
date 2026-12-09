@@ -109,6 +109,7 @@ export default defineConfig({
       "/push":        "http://127.0.0.1:8000",
       "/coach":       "http://127.0.0.1:8000",
       "/trainee":     "http://127.0.0.1:8000",
+      "/coaching":    "http://127.0.0.1:8000",
     },
   },
   test: {

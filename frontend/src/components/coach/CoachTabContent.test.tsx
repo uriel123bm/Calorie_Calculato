@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const listTraineeInvitations = vi.hoisted(() => vi.fn());
+const getChatUnread = vi.hoisted(() => vi.fn());
 
 vi.mock("../../services/coachApi", () => ({
   listTraineeInvitations,
@@ -18,6 +19,10 @@ vi.mock("../../services/coachApi", () => ({
   listGoalNotices: vi.fn().mockResolvedValue([]),
   acknowledgeGoalNotice: vi.fn().mockResolvedValue(undefined),
   getInvitationByToken: vi.fn(),
+  getChatUnread,
+  listChatMessages: vi.fn().mockResolvedValue([]),
+  sendChatMessage: vi.fn(),
+  markChatRead: vi.fn().mockResolvedValue(undefined),
 }));
 
 import { CoachProvider } from "../../hooks/useCoach";
@@ -29,10 +34,16 @@ const INVITE = {
 };
 
 describe("CoachTabContent", () => {
+  beforeEach(() => {
+    getChatUnread.mockResolvedValue({ total: 0, threads: [] });
+  });
+
   it("shows invitations that arrived after the app loaded when the tab is opened", async () => {
     listTraineeInvitations.mockResolvedValueOnce([]).mockResolvedValue([INVITE]);
     const { rerender } = render(<CoachProvider userId="u1"><div /></CoachProvider>);
     await vi.waitFor(() => expect(listTraineeInvitations).toHaveBeenCalledTimes(1));
+    // Let the chat unread poll settle inside act so it does not warn.
+    await waitFor(() => expect(getChatUnread).toHaveBeenCalled());
 
     rerender(<CoachProvider userId="u1"><CoachTabContent /></CoachProvider>);
 

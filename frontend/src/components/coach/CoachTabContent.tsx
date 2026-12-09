@@ -8,12 +8,13 @@
 import { useEffect, useState } from "react";
 import { useCoach } from "../../hooks/useCoach";
 import { CoachDashboard } from "./CoachDashboard";
+import { TraineeChatPanel } from "./TraineeChatPanel";
 import { TraineeGoalsPanel } from "./TraineeGoalsPanel";
 import { TraineeInvitationsPanel } from "./TraineeInvitationsPanel";
 import { ActivateCoachModal } from "./ActivateCoachModal";
 
 export function CoachTabContent() {
-  const { activateCoach, myInvitations, refreshMyInvitations } = useCoach();
+  const { activateCoach, myInvitations, refreshMyInvitations, myRelationships } = useCoach();
   const [showActivate, setShowActivate] = useState(false);
 
   useEffect(() => {
@@ -21,6 +22,8 @@ export function CoachTabContent() {
   }, [refreshMyInvitations]);
 
   const pendingCount = myInvitations.filter((i) => i.status === "pending").length;
+  // Someone with a coach cares about the chat first, not the coach-activation card.
+  const hasActiveCoach = myRelationships.some((r) => r.status === "active");
 
   return (
     <div className="page-container">
@@ -40,8 +43,13 @@ export function CoachTabContent() {
         </div>
       )}
 
+      {/* Two-way chat with the coach — works without push notifications */}
+      {hasActiveCoach && <TraineeChatPanel />}
+
       {/* Coach dashboard (if coach) or activation prompt */}
       <CoachDashboard onActivateCoach={() => setShowActivate(true)} />
+
+      {!hasActiveCoach && <TraineeChatPanel />}
 
       {/* Goals proposed by coaches — accept applies to daily targets */}
       <TraineeGoalsPanel />

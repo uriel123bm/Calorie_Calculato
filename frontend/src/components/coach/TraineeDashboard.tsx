@@ -7,7 +7,8 @@ import type { CoachingGoal } from "../../services/coachApi";
 import { TraineeWeeklyReport } from "./TraineeWeeklyReport";
 import { TraineeCalendar } from "./TraineeCalendar";
 import { TraineeProgressView } from "./TraineeProgressView";
-import { NotifyTraineeModal } from "./NotifyTraineeModal";
+import { CoachChat } from "./CoachChat";
+import { COACH_CHAT_PRESETS } from "./chatPresets";
 import { relativeTimeHe, todayStr } from "../../utils/date";
 import { coachDayHasData, parseCoachDays, sumMeals } from "../../utils/coachDays";
 
@@ -19,10 +20,17 @@ interface TraineeDashboardProps {
 }
 
 export function TraineeDashboard({ trainee, onBack, onRemoveTrainee, removing = false }: TraineeDashboardProps) {
-  const { traineeSync, traineeSyncLoading, loadTraineeSync } = useCoach();
-  const [view, setView] = useState<"today" | "weekly" | "progress">("today");
+  const {
+    traineeSync,
+    traineeSyncLoading,
+    loadTraineeSync,
+    chatUnreadByRelationship,
+    clearChatUnread,
+    refreshChatUnread,
+  } = useCoach();
+  const [view, setView] = useState<"today" | "weekly" | "progress" | "chat">("today");
   const [autoOpenedHistory, setAutoOpenedHistory] = useState(false);
-  const [showNotify, setShowNotify] = useState(false);
+  const chatUnread = chatUnreadByRelationship[trainee.relationship_id] ?? 0;
   const [lastRefreshed, setLastRefreshed] = useState<Date | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -127,14 +135,6 @@ export function TraineeDashboard({ trainee, onBack, onRemoveTrainee, removing = 
 
   return (
     <div className="page-container">
-      {showNotify && (
-        <NotifyTraineeModal
-          traineeId={trainee.trainee_id}
-          traineeName={trainee.username}
-          onClose={() => setShowNotify(false)}
-        />
-      )}
-
       {/* Back header */}
       <div className="page-hero animate-enter" style={{ gap: 10, flexWrap: "wrap" }}>
         <button
@@ -182,12 +182,13 @@ export function TraineeDashboard({ trainee, onBack, onRemoveTrainee, removing = 
           <button
             type="button"
             className="primary"
-            onClick={() => setShowNotify(true)}
-            style={{ background: "var(--coach-accent)", fontSize: 13, padding: "6px 14px" }}
-            title="שלח התראה למתאמן"
+            onClick={() => setView("chat")}
+            style={{ background: "var(--coach-accent)", fontSize: 13, padding: "6px 14px", position: "relative" }}
+            title="שלח הודעה למתאמן"
           >
-            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>notifications_active</span>
-            שלח התראה
+            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>forum</span>
+            שלח הודעה
+            {chatUnread > 0 && <span className="chat-unread-badge">{chatUnread}</span>}
           </button>
           {onRemoveTrainee && (
             <button
@@ -221,7 +222,7 @@ export function TraineeDashboard({ trainee, onBack, onRemoveTrainee, removing = 
 
       {/* View switcher */}
       <div style={{ display: "flex", gap: 8, marginBottom: 4, flexWrap: "wrap" }}>
-        {(["today", "weekly", "progress"] as const).map((v) => (
+        {(["today", "weekly", "progress", "chat"] as const).map((v) => (
           <button
             key={v}
             type="button"
@@ -231,7 +232,13 @@ export function TraineeDashboard({ trainee, onBack, onRemoveTrainee, removing = 
               : { fontSize: 13, padding: "6px 16px" }}
             onClick={() => setView(v)}
           >
-            {v === "today" ? "תזונה היום" : v === "weekly" ? "לוח שנה" : "גוף והתקדמות"}
+            {v === "today"
+              ? "תזונה"
+              : v === "weekly"
+                ? "לוח שנה"
+                : v === "progress"
+                  ? "גוף"
+                  : `שיחה${chatUnread > 0 ? ` (${chatUnread})` : ""}`}
           </button>
         ))}
       </div>
@@ -242,6 +249,17 @@ export function TraineeDashboard({ trainee, onBack, onRemoveTrainee, removing = 
           <LoadingSkeleton height={80} borderRadius={16} />
           <LoadingSkeleton height={120} borderRadius={16} />
         </div>
+      ) : view === "chat" ? (
+        <CoachChat
+          relationshipId={trainee.relationship_id}
+          counterpartName={trainee.username}
+          role="coach"
+          presets={COACH_CHAT_PRESETS}
+          onActivity={() => {
+            clearChatUnread(trainee.relationship_id);
+            void refreshChatUnread();
+          }}
+        />
       ) : view === "progress" ? (
         <TraineeProgressView
           sync={traineeSync ?? { tracker: null, history: null, meals: null, body: null, personal_plan: null, updated_at: null }}

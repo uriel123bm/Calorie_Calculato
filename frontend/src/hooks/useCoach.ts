@@ -13,6 +13,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -26,6 +27,7 @@ import {
   endTraineeRelationship,
   getCoachProfile,
   getTraineeSyncData,
+  getChatUnread,
   getTraineesOverview,
   listAccessNotices,
   listGoalNotices,
@@ -46,6 +48,7 @@ import { pushSyncNow } from "../services/sync";
 import { applyCoachGoal } from "../utils/applyCoachGoal";
 import type {
   AccessNotice,
+  ChatThread,
   CoachingGoal,
   CoachProfile,
   GoalNotice,
@@ -56,7 +59,7 @@ import type {
   TraineeSyncBuckets,
 } from "../services/coachApi";
 
-export type { AccessNotice, CoachingGoal, CoachProfile, GoalNotice, Invitation, Relationship, TraineeListItem, TraineeOverviewItem, TraineeSyncBuckets };
+export type { AccessNotice, ChatThread, CoachingGoal, CoachProfile, GoalNotice, Invitation, Relationship, TraineeListItem, TraineeOverviewItem, TraineeSyncBuckets };
 
 export interface UseCoachResult {
   // Coach profile
@@ -117,6 +120,14 @@ export interface UseCoachResult {
   loadTraineeSync: (traineeId: string) => Promise<void>;
 
   /** Pending notice that the other party ended access (show modal). */
+  // Coach-trainee chat: unread counts for every active conversation
+  chatThreads: ChatThread[];
+  chatUnreadTotal: number;
+  chatUnreadByRelationship: Record<string, number>;
+  refreshChatUnread: () => Promise<void>;
+  /** Drop the badge for one conversation after its messages were read. */
+  clearChatUnread: (relationshipId: string) => void;
+
   pendingAccessNotice: AccessNotice | null;
   acknowledgeAccessNotice: () => Promise<void>;
 
@@ -130,6 +141,7 @@ function errorMessage(e: unknown): string {
 }
 
 const NOTICE_POLL_MS = 20_000;
+const CHAT_POLL_MS = 30_000;
 
 function useCoachState(userId: string): UseCoachResult {
   const [coachProfile, setCoachProfile] = useState<CoachProfile | null>(null);
@@ -156,6 +168,8 @@ function useCoachState(userId: string): UseCoachResult {
 
   const [traineeSync, setTraineeSync] = useState<TraineeSyncBuckets | null>(null);
   const [traineeSyncLoading, setTraineeSyncLoading] = useState(false);
+
+  const [chatThreads, setChatThreads] = useState<ChatThread[]>([]);
 
   const [pendingAccessNotice, setPendingAccessNotice] = useState<AccessNotice | null>(null);
   const [pendingNoticeQueue, setPendingNoticeQueue] = useState<AccessNotice[]>([]);
@@ -200,6 +214,21 @@ function useCoachState(userId: string): UseCoachResult {
     } catch {
       /* transient network errors are retried on the next poll */
     }
+  }, []);
+
+  const refreshChatUnread = useCallback(async () => {
+    try {
+      const summary = await getChatUnread();
+      setChatThreads(Array.isArray(summary?.threads) ? summary.threads : []);
+    } catch {
+      /* transient network errors are retried on the next poll */
+    }
+  }, []);
+
+  const clearChatUnread = useCallback((relationshipId: string) => {
+    setChatThreads((prev) =>
+      prev.map((t) => (t.relationship_id === relationshipId ? { ...t, unread: 0 } : t))
+    );
   }, []);
 
   const acknowledgeGoalNotice = useCallback(async (noticeId: string) => {
@@ -251,6 +280,23 @@ function useCoachState(userId: string): UseCoachResult {
     setPendingAccessNotice(next);
     setPendingNoticeQueue(rest);
   }, [pendingAccessNotice, pendingNoticeQueue]);
+
+  // Chat unread counts feed the coach-tab badge for both roles, so they are
+  // refreshed for every signed-in user (coach or trainee).
+  useEffect(() => {
+    void refreshChatUnread();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refreshChatUnread();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    const poll = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refreshChatUnread();
+    }, CHAT_POLL_MS);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.clearInterval(poll);
+    };
+  }, [refreshChatUnread]);
 
   // Load coach profile on mount
   useEffect(() => {
@@ -516,6 +562,19 @@ function useCoachState(userId: string): UseCoachResult {
     }
   }, [pendingAccessNotice]);
 
+  const chatUnreadByRelationship = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const thread of chatThreads) {
+      if (thread.unread > 0) map[thread.relationship_id] = thread.unread;
+    }
+    return map;
+  }, [chatThreads]);
+
+  const chatUnreadTotal = useMemo(
+    () => chatThreads.reduce((sum, t) => sum + (t.unread || 0), 0),
+    [chatThreads]
+  );
+
   return {
     coachProfile,
     isCoach,
@@ -561,6 +620,12 @@ function useCoachState(userId: string): UseCoachResult {
     traineeSync,
     traineeSyncLoading,
     loadTraineeSync,
+
+    chatThreads,
+    chatUnreadTotal,
+    chatUnreadByRelationship,
+    refreshChatUnread,
+    clearChatUnread,
 
     pendingAccessNotice,
     acknowledgeAccessNotice,

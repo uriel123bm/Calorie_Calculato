@@ -22,8 +22,8 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import and_, select
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from app.api.routes.auth import get_current_user
@@ -33,6 +33,7 @@ from app.db.models import (
     CoachingGoal,
     CoachingGoalNotice,
     CoachingInvitation,
+    CoachingMessage,
     CoachingRelationship,
     CoachProfile,
     PushSubscription,
@@ -42,6 +43,8 @@ from app.db.models import (
 from app.core.config import settings
 from app.models.coach import (
     AccessNoticeOut,
+    ChatThreadOut,
+    ChatUnreadOut,
     CoachProfileCreate,
     CoachProfileOut,
     GoalCreate,
@@ -49,6 +52,8 @@ from app.models.coach import (
     GoalOut,
     InvitationCreate,
     InvitationOut,
+    MessageCreate,
+    MessageOut,
     NotifyTraineeRequest,
     RelationshipOut,
     TraineeListItem,
@@ -1365,3 +1370,243 @@ def acknowledge_goal_notice(
     if notice.acknowledged_at is None:
         notice.acknowledged_at = _utcnow()
         db.commit()
+
+
+# ---------------------------------------------------------------------------
+# Coach-trainee chat
+#
+# The chat is the reliable channel: messages live in our database, so they
+# arrive whether or not the recipient has notifications enabled. Web Push is
+# layered on top as a best-effort nudge and never fails a send.
+# ---------------------------------------------------------------------------
+
+CHAT_PAGE_LIMIT = 100
+
+
+def _chat_relationship(
+    db: Session, relationship_id: str, user_id: str
+) -> CoachingRelationship:
+    """Return the relationship if user_id is one of its two sides.
+
+    A missing row and a row that belongs to someone else return the same 404 so
+    relationship ids cannot be probed. A non-active relationship is 403: the
+    pair still knows each other, but the conversation is closed.
+    """
+    rel = db.get(CoachingRelationship, relationship_id)
+    if rel is None or user_id not in (rel.coach_id, rel.trainee_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="השיחה לא נמצאה")
+    if rel.status != "active":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="השיחה הזו הסתיימה"
+        )
+    return rel
+
+
+def _message_out(msg: CoachingMessage, viewer_id: str) -> MessageOut:
+    return MessageOut(
+        id=msg.id,
+        relationship_id=msg.relationship_id,
+        sender_user_id=msg.sender_user_id,
+        body=msg.body,
+        created_at=msg.created_at,
+        read_at=msg.read_at,
+        mine=msg.sender_user_id == viewer_id,
+    )
+
+
+def _push_to_user(db: Session, user_id: str, title: str, body: str, tag: str) -> int:
+    """Best-effort Web Push to every device of one user.
+
+    Never raises and never rejects the caller's request: the in-app message is
+    already stored, so a trainee with no subscription (or a dead endpoint) must
+    not turn a delivered message into an error.
+    """
+    import json as _json
+    import logging
+
+    from pywebpush import WebPushException, webpush
+
+    if not settings.vapid_private_key or not settings.vapid_subject:
+        return 0
+
+    logger = logging.getLogger(__name__)
+    subs = db.scalars(
+        select(PushSubscription).where(PushSubscription.user_id == user_id)
+    ).all()
+    sent = 0
+    for sub in subs:
+        try:
+            webpush(
+                subscription_info={
+                    "endpoint": sub.endpoint,
+                    "keys": {"p256dh": sub.p256dh, "auth": sub.auth},
+                },
+                data=_json.dumps({"title": title, "body": body, "tag": tag}),
+                vapid_private_key=settings.vapid_private_key,
+                vapid_claims={"sub": settings.vapid_subject},
+            )
+            sent += 1
+        except WebPushException as exc:
+            logger.warning("Push failed for sub %s: %s", sub.endpoint[:40], exc)
+            if getattr(exc.response, "status_code", None) in (404, 410):
+                db.delete(sub)
+        except Exception as exc:  # noqa: BLE001 - push is never load-bearing
+            logger.warning("Push error for sub %s: %s", sub.endpoint[:40], exc)
+    if sent or subs:
+        db.commit()
+    return sent
+
+
+@router.get(
+    "/coaching/chat/{relationship_id}/messages",
+    response_model=list[MessageOut],
+)
+def list_chat_messages(
+    relationship_id: str,
+    current_user: Annotated[User, Depends(get_current_user)],
+    limit: int = Query(50, ge=1, le=CHAT_PAGE_LIMIT),
+    before: str | None = Query(None),
+    db: Session = Depends(get_db),
+) -> list[MessageOut]:
+    """The newest `limit` messages of one conversation, oldest first."""
+    rel = _chat_relationship(db, relationship_id, current_user.id)
+
+    stmt = select(CoachingMessage).where(CoachingMessage.relationship_id == rel.id)
+    if before:
+        try:
+            cursor = datetime.fromisoformat(before.replace("Z", "+00:00"))
+        except ValueError:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="before לא תקין",
+            )
+        stmt = stmt.where(CoachingMessage.created_at < _as_naive_utc(cursor))
+
+    rows = db.scalars(
+        stmt.order_by(CoachingMessage.created_at.desc()).limit(limit)
+    ).all()
+    return [_message_out(m, current_user.id) for m in reversed(rows)]
+
+
+@router.post(
+    "/coaching/chat/{relationship_id}/messages",
+    response_model=MessageOut,
+    status_code=status.HTTP_201_CREATED,
+)
+def send_chat_message(
+    relationship_id: str,
+    body: MessageCreate,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Session = Depends(get_db),
+) -> MessageOut:
+    """Send one message to the other side of an active relationship."""
+    rel = _chat_relationship(db, relationship_id, current_user.id)
+    recipient_id = rel.trainee_id if current_user.id == rel.coach_id else rel.coach_id
+
+    msg = CoachingMessage(
+        relationship_id=rel.id,
+        sender_user_id=current_user.id,
+        recipient_user_id=recipient_id,
+        body=body.body,
+    )
+    db.add(msg)
+    db.commit()
+    db.refresh(msg)
+
+    _push_to_user(
+        db,
+        recipient_id,
+        f"הודעה חדשה מ{current_user.username}",
+        body.body[:120],
+        "coach-chat",
+    )
+    return _message_out(msg, current_user.id)
+
+
+@router.post(
+    "/coaching/chat/{relationship_id}/read",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def mark_chat_read(
+    relationship_id: str,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Session = Depends(get_db),
+) -> None:
+    """Mark every message the other side sent me in this chat as read."""
+    rel = _chat_relationship(db, relationship_id, current_user.id)
+    db.execute(
+        update(CoachingMessage)
+        .where(
+            CoachingMessage.relationship_id == rel.id,
+            CoachingMessage.recipient_user_id == current_user.id,
+            CoachingMessage.read_at.is_(None),
+        )
+        .values(read_at=_utcnow())
+    )
+    db.commit()
+
+
+@router.get("/coaching/chat/unread", response_model=ChatUnreadOut)
+def chat_unread(
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Session = Depends(get_db),
+) -> ChatUnreadOut:
+    """Unread counts for every active conversation, for the tab badge."""
+    rels = db.scalars(
+        select(CoachingRelationship).where(
+            or_(
+                CoachingRelationship.coach_id == current_user.id,
+                CoachingRelationship.trainee_id == current_user.id,
+            ),
+            CoachingRelationship.status == "active",
+        )
+    ).all()
+    if not rels:
+        return ChatUnreadOut(total=0, threads=[])
+
+    rel_ids = [rel.id for rel in rels]
+    unread_rows = db.execute(
+        select(CoachingMessage.relationship_id, func.count(CoachingMessage.id))
+        .where(
+            CoachingMessage.relationship_id.in_(rel_ids),
+            CoachingMessage.recipient_user_id == current_user.id,
+            CoachingMessage.read_at.is_(None),
+        )
+        .group_by(CoachingMessage.relationship_id)
+    ).all()
+    unread = {rel_id: count for rel_id, count in unread_rows}
+
+    threads: list[ChatThreadOut] = []
+    for rel in rels:
+        counterpart_id = (
+            rel.trainee_id if rel.coach_id == current_user.id else rel.coach_id
+        )
+        last = db.scalar(
+            select(CoachingMessage)
+            .where(CoachingMessage.relationship_id == rel.id)
+            .order_by(CoachingMessage.created_at.desc())
+            .limit(1)
+        )
+        threads.append(
+            ChatThreadOut(
+                relationship_id=rel.id,
+                counterpart_user_id=counterpart_id,
+                counterpart_username=_username(db, counterpart_id),
+                counterpart_role=(
+                    "trainee" if rel.coach_id == current_user.id else "coach"
+                ),
+                unread=unread.get(rel.id, 0),
+                last_body=last.body if last else None,
+                last_message_at=last.created_at if last else None,
+                last_from_me=bool(last and last.sender_user_id == current_user.id),
+            )
+        )
+
+    threads.sort(
+        key=lambda t: (
+            t.last_message_at is not None,
+            t.last_message_at.isoformat() if t.last_message_at else "",
+        ),
+        reverse=True,
+    )
+    return ChatUnreadOut(total=sum(t.unread for t in threads), threads=threads)

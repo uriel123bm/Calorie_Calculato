@@ -1,10 +1,10 @@
 """Pydantic schemas for the coaching system."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_serializer, field_validator
 
 
 # ---------------------------------------------------------------------------
@@ -187,3 +187,71 @@ class GoalNoticeOut(BaseModel):
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+# ---------------------------------------------------------------------------
+# Coach-trainee chat
+# ---------------------------------------------------------------------------
+
+class MessageCreate(BaseModel):
+    """Payload for sending one chat message."""
+    body: str = Field(..., min_length=1, max_length=1000)
+
+    @field_validator("body")
+    @classmethod
+    def not_blank(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("הודעה ריקה")
+        return cleaned
+
+
+def _iso_utc(value: datetime | None) -> str | None:
+    """Serialize as UTC with an explicit offset.
+
+    SQLite hands back naive datetimes (stored as UTC); without the offset the
+    browser would read them as local time and show the wrong clock.
+    """
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.isoformat()
+
+
+class MessageOut(BaseModel):
+    id: str
+    relationship_id: str
+    sender_user_id: str
+    body: str
+    created_at: datetime
+    read_at: Optional[datetime] = None
+    # True when the requesting user wrote this message.
+    mine: bool = False
+
+    model_config = {"from_attributes": True}
+
+    @field_serializer("created_at", "read_at")
+    def _serialize_utc(self, value: datetime | None) -> str | None:
+        return _iso_utc(value)
+
+
+class ChatThreadOut(BaseModel):
+    """Unread summary for one conversation."""
+    relationship_id: str
+    counterpart_user_id: str
+    counterpart_username: str
+    counterpart_role: str  # "coach" | "trainee"
+    unread: int = 0
+    last_body: Optional[str] = None
+    last_message_at: Optional[datetime] = None
+    last_from_me: bool = False
+
+    @field_serializer("last_message_at")
+    def _serialize_utc(self, value: datetime | None) -> str | None:
+        return _iso_utc(value)
+
+
+class ChatUnreadOut(BaseModel):
+    total: int = 0
+    threads: list[ChatThreadOut] = Field(default_factory=list)

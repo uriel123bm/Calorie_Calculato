@@ -293,3 +293,45 @@ class CoachingGoalNotice(Base):
     acknowledged_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+
+
+class CoachingMessage(Base):
+    """One message in the coach-trainee chat.
+
+    A message belongs to a coaching relationship, so it inherits that
+    relationship's access rules: both sides of an *active* relationship may
+    read and write, and nobody else can see it. ``recipient_user_id`` is stored
+    so unread counts are a single indexed query, and ``read_at`` is set when the
+    recipient opens the conversation.
+
+    The chat is the source of truth for coach->trainee messages; Web Push is a
+    best-effort extra on top of it (a trainee with notifications off still sees
+    every message in the app).
+    """
+
+    __tablename__ = "coaching_messages"
+    __table_args__ = (
+        Index("ix_cmsg_relationship_created", "relationship_id", "created_at"),
+        Index("ix_cmsg_recipient_unread", "recipient_user_id", "read_at"),
+    )
+
+    id: Mapped[str] = mapped_column(
+        String(36), primary_key=True, default=lambda: str(uuid.uuid4())
+    )
+    relationship_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("coaching_relationships.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    sender_user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    recipient_user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    body: Mapped[str] = mapped_column(String(1000), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, nullable=False
+    )
+    read_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )

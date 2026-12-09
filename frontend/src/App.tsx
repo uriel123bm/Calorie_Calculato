@@ -139,6 +139,7 @@ function AppShell({
     deactivateCoach,
     myInvitations,
     goalNotices,
+    chatUnreadTotal,
     pendingAccessNotice,
     acknowledgeAccessNotice,
   } = useCoach();
@@ -1101,8 +1102,11 @@ function AppShell({
             ? isCoach ? "supervisor_account" : "person_add"
             : tab.icon;
 
-          // Badge count: incoming invitations (everyone) + goal answers (coaches)
-          const badgeCount = isCoachTab ? pendingInvitationCount + goalNoticeCount : 0;
+          // Badge count: incoming invitations (everyone) + goal answers and
+          // unread chat messages (coaches and trainees).
+          const badgeCount = isCoachTab
+            ? pendingInvitationCount + goalNoticeCount + chatUnreadTotal
+            : 0;
 
           return (
             <button

@@ -331,3 +331,72 @@ export async function listGoalNotices(): Promise<GoalNotice[]> {
 export async function acknowledgeGoalNotice(noticeId: string): Promise<void> {
   await client.post(`/coaching/goal-notices/${noticeId}/ack`);
 }
+
+// ---------------------------------------------------------------------------
+// Coach–trainee chat
+//
+// The chat is the reliable channel between a coach and a trainee: messages are
+// stored server-side, so they arrive even when the other side has notifications
+// turned off. Push notifications are a best-effort nudge on top of it.
+// ---------------------------------------------------------------------------
+
+export interface ChatMessage {
+  id: string;
+  relationship_id: string;
+  sender_user_id: string;
+  body: string;
+  created_at: string;
+  read_at: string | null;
+  /** True when the signed-in user wrote this message. */
+  mine: boolean;
+}
+
+export interface ChatThread {
+  relationship_id: string;
+  counterpart_user_id: string;
+  counterpart_username: string;
+  counterpart_role: "coach" | "trainee";
+  unread: number;
+  last_body: string | null;
+  last_message_at: string | null;
+  last_from_me: boolean;
+}
+
+export interface ChatUnreadSummary {
+  total: number;
+  threads: ChatThread[];
+}
+
+/** The newest messages of one conversation, oldest first. */
+export async function listChatMessages(
+  relationshipId: string,
+  limit = 50
+): Promise<ChatMessage[]> {
+  const r = await client.get<ChatMessage[]>(
+    `/coaching/chat/${relationshipId}/messages`,
+    { params: { limit } }
+  );
+  return r.data;
+}
+
+export async function sendChatMessage(
+  relationshipId: string,
+  body: string
+): Promise<ChatMessage> {
+  const r = await client.post<ChatMessage>(
+    `/coaching/chat/${relationshipId}/messages`,
+    { body }
+  );
+  return r.data;
+}
+
+/** Mark everything the other side sent me in this conversation as read. */
+export async function markChatRead(relationshipId: string): Promise<void> {
+  await client.post(`/coaching/chat/${relationshipId}/read`);
+}
+
+/** Unread counts for every active conversation (tab badge + chat list). */
+export async function getChatUnread(): Promise<ChatUnreadSummary> {
+  const r = await client.get<ChatUnreadSummary>("/coaching/chat/unread");
+  return r.data;
+}

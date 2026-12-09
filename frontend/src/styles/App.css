@@ -7814,3 +7814,137 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
     align-items: center;
   }
 }
+
+/* ── שיחה בין מאמן למתאמן ────────────────────────────────────────────────── */
+.chat-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 44vh;
+  min-height: 140px;
+  overflow-y: auto;
+  padding: 2px 2px 6px;
+  scroll-behavior: smooth;
+}
+
+.chat-day {
+  align-self: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--on-surface-var);
+  background: var(--surface-alt);
+  border-radius: var(--radius-pill);
+  padding: 2px 10px;
+  margin: 6px 0 2px;
+}
+
+.chat-bubble {
+  max-width: 84%;
+  padding: 9px 13px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  color: var(--on-surface);
+}
+
+/* ההודעות שלי בצד שמאל, כמו בוואטסאפ בעברית */
+.chat-bubble--mine {
+  margin-inline-start: auto;
+  background: var(--coach-accent);
+  border-color: transparent;
+  color: #fff;
+  border-end-end-radius: 6px;
+}
+
+.chat-bubble--theirs {
+  margin-inline-end: auto;
+  border-end-start-radius: 6px;
+}
+
+.chat-meta {
+  font-size: 10px;
+  opacity: 0.7;
+  margin-top: 4px;
+  text-align: end;
+}
+
+.chat-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.chat-composer textarea {
+  flex: 1;
+  min-height: 44px;
+  max-height: 120px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+  color: var(--on-surface);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  resize: none;
+  box-sizing: border-box;
+}
+
+.chat-composer textarea:focus {
+  outline: 2px solid var(--coach-accent);
+  outline-offset: 1px;
+}
+
+.chat-quick {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 10px 0 2px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chat-quick button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--coach-border);
+  background: var(--coach-soft);
+  color: var(--coach-accent);
+  cursor: pointer;
+}
+
+.chat-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 22px 12px;
+  border: 1px dashed var(--coach-border);
+  border-radius: var(--radius-sm);
+  background: var(--coach-soft);
+}
+
+.chat-unread-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-inline-start: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  flex: 0 0 auto;
+}
