@@ -47,6 +47,9 @@ class InvitationOut(BaseModel):
     # Hydrated coach info (for trainee-facing views)
     coach_username: Optional[str] = None
     coach_email: Optional[str] = None
+    # One-time invite token. Returned only in the create response so the coach
+    # can share a working invitation link; only the hash is stored.
+    token: Optional[str] = None
 
     model_config = {"from_attributes": True}
 
@@ -145,3 +148,42 @@ class TraineeSyncBuckets(BaseModel):
     workouts: Optional[str] = None
     personal_plan: Optional[str] = None
     updated_at: Optional[datetime] = None
+
+
+# ---------------------------------------------------------------------------
+# Coach overview — every trainee at a glance
+# ---------------------------------------------------------------------------
+
+class TraineeOverviewItem(BaseModel):
+    """One row of the coach's "today" overview.
+
+    The synced blobs are returned trimmed (last week of history) so the coach
+    screen can render today's numbers in a single request instead of one
+    request per trainee.
+    """
+    relationship_id: str
+    trainee_id: str
+    username: str
+    email: str
+    tracker: Optional[str] = None
+    recent_history: Optional[str] = None
+    updated_at: Optional[datetime] = None
+    goals: list[GoalOut] = Field(default_factory=list)
+
+
+# ---------------------------------------------------------------------------
+# Goal response notices (coach side)
+# ---------------------------------------------------------------------------
+
+class GoalNoticeOut(BaseModel):
+    id: str
+    relationship_id: str
+    goal_id: Optional[str]
+    kind: str
+    trainee_username: str
+    goal_type: str
+    target_value: float
+    unit: str
+    created_at: datetime
+
+    model_config = {"from_attributes": True}

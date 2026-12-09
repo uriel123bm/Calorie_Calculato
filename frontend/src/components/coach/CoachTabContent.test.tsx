@@ -14,6 +14,10 @@ vi.mock("../../services/coachApi", () => ({
   listMyGoals: vi.fn().mockResolvedValue([]),
   acceptGoal: vi.fn(),
   rejectGoal: vi.fn(),
+  getTraineesOverview: vi.fn().mockResolvedValue([]),
+  listGoalNotices: vi.fn().mockResolvedValue([]),
+  acknowledgeGoalNotice: vi.fn().mockResolvedValue(undefined),
+  getInvitationByToken: vi.fn(),
 }));
 
 import { CoachProvider } from "../../hooks/useCoach";

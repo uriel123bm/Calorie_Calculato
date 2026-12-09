@@ -8,7 +8,7 @@ import { TraineeWeeklyReport } from "./TraineeWeeklyReport";
 import { TraineeCalendar } from "./TraineeCalendar";
 import { TraineeProgressView } from "./TraineeProgressView";
 import { NotifyTraineeModal } from "./NotifyTraineeModal";
-import { todayStr } from "../../utils/date";
+import { relativeTimeHe, todayStr } from "../../utils/date";
 import { coachDayHasData, parseCoachDays, sumMeals } from "../../utils/coachDays";
 
 interface TraineeDashboardProps {
@@ -37,6 +37,9 @@ export function TraineeDashboard({ trainee, onBack, onRemoveTrainee, removing = 
   const refresh = useCallback(async () => {
     setIsRefreshing(true);
     await loadTraineeSync(trainee.trainee_id);
+    // Goal answers arrive from the trainee; reload them with the data so the
+    // coach sees "אושר לפני…" without reopening the screen.
+    listGoalsForTrainee(trainee.trainee_id).then(setGoals).catch(() => {});
     setLastRefreshed(new Date());
     setIsRefreshing(false);
   }, [trainee.trainee_id, loadTraineeSync]);
@@ -449,12 +452,19 @@ export function TraineeDashboard({ trainee, onBack, onRemoveTrainee, removing = 
                   </div>
                   {goal.note && <div style={{ fontSize: 12, color: "var(--on-surface-var)", marginTop: 2 }}>{goal.note}</div>}
                 </div>
-                <span
-                  className={`status-badge status-badge--${goal.status === "proposed" ? "pending" : goal.status === "accepted" ? "accepted" : "rejected"}`}
-                  style={{ fontSize: 11 }}
-                >
-                  {goal.status === "proposed" ? "ממתין לאישור" : goal.status === "accepted" ? "אושר" : "נדחה"}
-                </span>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 2, flexShrink: 0 }}>
+                  <span
+                    className={`status-badge status-badge--${goal.status === "proposed" ? "pending" : goal.status === "accepted" ? "accepted" : "rejected"}`}
+                    style={{ fontSize: 11 }}
+                  >
+                    {goal.status === "proposed" ? "ממתין לאישור" : goal.status === "accepted" ? "אושר" : "נדחה"}
+                  </span>
+                  {goal.responded_at && goal.status !== "proposed" && (
+                    <span style={{ fontSize: 11, color: "var(--on-surface-var)" }}>
+                      {relativeTimeHe(goal.responded_at)}
+                    </span>
+                  )}
+                </div>
               </div>
             ))}
           </div>

@@ -20,12 +20,15 @@ import {
 import {
   activateCoachProfile,
   acknowledgeAccessNotice as ackAccessNoticeApi,
+  acknowledgeGoalNotice as ackGoalNoticeApi,
   cancelInvitation,
   deactivateCoachProfile,
   endTraineeRelationship,
   getCoachProfile,
   getTraineeSyncData,
+  getTraineesOverview,
   listAccessNotices,
+  listGoalNotices,
   listCoachInvitations,
   listMyRelationships,
   listTraineeInvitations,
@@ -45,13 +48,15 @@ import type {
   AccessNotice,
   CoachingGoal,
   CoachProfile,
+  GoalNotice,
   Invitation,
   Relationship,
   TraineeListItem,
+  TraineeOverviewItem,
   TraineeSyncBuckets,
 } from "../services/coachApi";
 
-export type { AccessNotice, CoachingGoal, CoachProfile, Invitation, Relationship, TraineeListItem, TraineeSyncBuckets };
+export type { AccessNotice, CoachingGoal, CoachProfile, GoalNotice, Invitation, Relationship, TraineeListItem, TraineeOverviewItem, TraineeSyncBuckets };
 
 export interface UseCoachResult {
   // Coach profile
@@ -69,10 +74,21 @@ export interface UseCoachResult {
   /** Coach disconnects a trainee (relationship → ended). */
   removeTrainee: (relationshipId: string) => Promise<void>;
 
+  // Coach overview: today's numbers for every trainee, one request
+  traineesOverview: TraineeOverviewItem[];
+  traineesOverviewLoading: boolean;
+  refreshOverview: () => Promise<void>;
+
+  // Coach: trainees answered a proposed goal
+  goalNotices: GoalNotice[];
+  refreshGoalNotices: () => Promise<void>;
+  acknowledgeGoalNotice: (noticeId: string) => Promise<void>;
+
   // Coach invitations (sent by this coach)
   coachInvitations: Invitation[];
   invitationsLoading: boolean;
-  sendCoachInvitation: (email: string, message?: string) => Promise<void>;
+  /** Resolves with the created invitation, including its one-time invite token. */
+  sendCoachInvitation: (email: string, message?: string) => Promise<Invitation>;
   /** Pending → cancel; other statuses → remove from the list. */
   cancelCoachInvitation: (id: string) => Promise<void>;
   refreshCoachInvitations: () => Promise<void>;
@@ -125,6 +141,11 @@ function useCoachState(userId: string): UseCoachResult {
   const [coachInvitations, setCoachInvitations] = useState<Invitation[]>([]);
   const [invitationsLoading, setInvitationsLoading] = useState(false);
 
+  const [traineesOverview, setTraineesOverview] = useState<TraineeOverviewItem[]>([]);
+  const [traineesOverviewLoading, setTraineesOverviewLoading] = useState(false);
+
+  const [goalNotices, setGoalNotices] = useState<GoalNotice[]>([]);
+
   const [myInvitations, setMyInvitations] = useState<Invitation[]>([]);
   const [myInvitationsLoading, setMyInvitationsLoading] = useState(false);
 
@@ -164,6 +185,31 @@ function useCoachState(userId: string): UseCoachResult {
     if (res.ok) setTrainees(res.value);
     setTraineesLoading(false);
   }, [safeCall]);
+
+  const refreshOverview = useCallback(async () => {
+    setTraineesOverviewLoading(true);
+    const res = await safeCall(getTraineesOverview);
+    if (res.ok && Array.isArray(res.value)) setTraineesOverview(res.value);
+    setTraineesOverviewLoading(false);
+  }, [safeCall]);
+
+  const refreshGoalNotices = useCallback(async () => {
+    try {
+      const notices = await listGoalNotices();
+      setGoalNotices(Array.isArray(notices) ? notices : []);
+    } catch {
+      /* transient network errors are retried on the next poll */
+    }
+  }, []);
+
+  const acknowledgeGoalNotice = useCallback(async (noticeId: string) => {
+    setGoalNotices((prev) => prev.filter((n) => n.id !== noticeId));
+    try {
+      await ackGoalNoticeApi(noticeId);
+    } catch {
+      /* dismissed locally; the next poll brings it back if it did not stick */
+    }
+  }, []);
 
   const applyAccessNotices = useCallback((notices: AccessNotice[]) => {
     if (notices.length === 0) return;
@@ -254,6 +300,8 @@ function useCoachState(userId: string): UseCoachResult {
     if (!isCoach) return;
     const load = async () => {
       await refreshTrainees();
+      await refreshOverview();
+      await refreshGoalNotices();
       await refreshAccessNotices();
     };
     void load();
@@ -261,8 +309,16 @@ function useCoachState(userId: string): UseCoachResult {
       if (document.visibilityState === "visible") void load();
     };
     document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [isCoach, refreshTrainees, refreshAccessNotices]);
+    // Goal answers arrive while the coach is elsewhere in the app, so poll
+    // slowly for them to keep the tab badge honest.
+    const poll = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refreshGoalNotices();
+    }, 60_000);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.clearInterval(poll);
+    };
+  }, [isCoach, refreshTrainees, refreshOverview, refreshGoalNotices, refreshAccessNotices]);
 
   const activateCoach = useCallback(
     async (bio?: string) => {
@@ -300,6 +356,7 @@ function useCoachState(userId: string): UseCoachResult {
       // Throws so the invite modal can show the error and stay open.
       const inv = await sendInvitation(email, message);
       setCoachInvitations((prev) => [inv, ...prev]);
+      return inv;
     },
     []
   );
@@ -325,6 +382,7 @@ function useCoachState(userId: string): UseCoachResult {
       const res = await safeCall(() => endTraineeRelationship(relationshipId));
       if (!res.ok) return;
       setTrainees((prev) => prev.filter((t) => t.relationship_id !== relationshipId));
+      setTraineesOverview((prev) => prev.filter((t) => t.relationship_id !== relationshipId));
       setTraineeSync(null);
       // Server also deletes the matching sent invitation(s); mirror locally.
       if (trainee) {
@@ -470,6 +528,14 @@ function useCoachState(userId: string): UseCoachResult {
     traineesLoading,
     refreshTrainees,
     removeTrainee,
+
+    traineesOverview,
+    traineesOverviewLoading,
+    refreshOverview,
+
+    goalNotices,
+    refreshGoalNotices,
+    acknowledgeGoalNotice,
 
     coachInvitations,
     invitationsLoading,
