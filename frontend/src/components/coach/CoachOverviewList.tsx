@@ -95,12 +95,8 @@ export function CoachOverviewList({
                     </div>
                   )}
                 </div>
-                <span style={{
-                  fontSize: 11, fontWeight: 700, padding: "3px 8px", borderRadius: "var(--radius-pill)",
-                  color: statusStyle.color, background: statusStyle.background, flexShrink: 0,
-                  maxWidth: 150, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-                }}>
-                  {row ? statusLabel(row) : "טוען נתונים"}
+                <span className="material-symbols-outlined" aria-hidden="true" style={{ color: "var(--outline)", fontSize: 20, flexShrink: 0 }}>
+                  chevron_left
                 </span>
               </div>
 
@@ -115,7 +111,13 @@ export function CoachOverviewList({
                 }} />
               </div>
 
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", fontSize: 12, color: "var(--on-surface-var)", width: "100%" }}>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", fontSize: 12, color: "var(--on-surface-var)", width: "100%" }}>
+                <span style={{
+                  fontSize: 11, fontWeight: 700, padding: "3px 8px", borderRadius: "var(--radius-pill)",
+                  color: statusStyle.color, background: statusStyle.background,
+                }}>
+                  {row ? statusLabel(row) : "טוען נתונים"}
+                </span>
                 {row ? (
                   <>
                     <span>חלבון {row.protein}{row.proteinTarget > 0 ? `/${row.proteinTarget}` : ""} ג׳</span>
