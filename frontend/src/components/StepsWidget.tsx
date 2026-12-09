@@ -18,6 +18,8 @@ interface StepsWidgetProps {
   stepsGoal?: number;
   onSetSteps: (steps: number) => void;
   onSetGoal: (goal: number) => void;
+  /** "ring" = the full widget (ברירת מחדל), "row" = שורה קומפקטית */
+  variant?: "ring" | "row";
 }
 
 type MotionEventWithPermission = typeof DeviceMotionEvent & {
@@ -29,6 +31,7 @@ export function StepsWidget({
   stepsGoal = DEFAULT_GOAL,
   onSetSteps,
   onSetGoal,
+  variant = "ring",
 }: StepsWidgetProps) {
   const [editing, setEditing] = useState(false);
   const [editVal, setEditVal] = useState<number | "">(stepsToday);
@@ -153,6 +156,94 @@ export function StepsWidget({
       inputRef.current.select();
     }
   }, [editing]);
+
+  if (variant === "row") {
+    return (
+      <section className="section steps-row">
+        <div className="steps-row__head">
+          <span className="material-symbols-outlined steps-row__icon">directions_walk</span>
+          <span className="steps-row__title">צעדים יומיים</span>
+          <button
+            type="button"
+            className="steps-row__value"
+            onClick={() => {
+              setEditVal(stepsToday);
+              setEditing(true);
+            }}
+            aria-label="עדכן צעדים"
+            dir="ltr"
+          >
+            {stepsToday.toLocaleString("he-IL")} / {stepsGoal.toLocaleString("he-IL")}
+          </button>
+          <button
+            type="button"
+            className="ghost steps-row__goal"
+            onClick={() => {
+              setEditGoal(stepsGoal);
+              setEditingGoal(true);
+            }}
+            title="שנה יעד צעדים"
+            aria-label="שנה יעד צעדים"
+          >
+            <span className="material-symbols-outlined">target</span>
+          </button>
+        </div>
+
+        <div className="steps-row__bar" aria-hidden="true">
+          <div className="steps-row__fill" style={{ width: `${pct}%` }} />
+        </div>
+
+        {editing && (
+          <div className="steps-widget__edit">
+            <input
+              ref={inputRef}
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={100000}
+              step={100}
+              value={editVal}
+              onChange={(e) => setEditVal(e.target.value === "" ? "" : Math.max(0, Math.floor(Number(e.target.value))))}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleSaveSteps();
+                if (e.key === "Escape") setEditing(false);
+              }}
+              style={{ width: 120 }}
+              aria-label="מספר צעדים"
+            />
+            <button type="button" className="primary" onClick={handleSaveSteps}>שמור</button>
+            <button type="button" className="ghost" onClick={() => setEditing(false)}>ביטול</button>
+          </div>
+        )}
+
+        {editingGoal && (
+          <div className="steps-widget__edit">
+            <span style={{ fontSize: 13, fontWeight: 600 }}>יעד יומי</span>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={1000}
+              max={100000}
+              step={1000}
+              value={editGoal}
+              onChange={(e) =>
+                setEditGoal(e.target.value === "" ? "" : Math.max(1000, Math.floor(Number(e.target.value))))
+              }
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleSaveGoal();
+                if (e.key === "Escape") setEditingGoal(false);
+              }}
+              style={{ width: 110 }}
+              aria-label="יעד צעדים יומי"
+              autoFocus
+            />
+            <button type="button" className="primary" onClick={handleSaveGoal}>שמור</button>
+            <button type="button" className="ghost" onClick={() => setEditingGoal(false)}>ביטול</button>
+          </div>
+        )}
+      </section>
+    );
+  }
 
   return (
     <div className="section animate-enter steps-widget">

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { AuthPage } from "./components/AuthPage";
 import { DailyTracker } from "./components/DailyTracker";
-import { InsightsCard } from "./components/InsightsCard";
 import { IngredientTable } from "./components/IngredientTable";
 import { JournalPage } from "./components/JournalPage";
 import { MealsSection } from "./components/MealsSection";
@@ -38,22 +37,29 @@ import { divideTotalsByServings } from "./utils/nutritionMath";
 import { exportRecipeCsv } from "./utils/exportCsv";
 import { apiPushSendTest } from "./services/api";
 import { getRecentIngredients } from "./services/recentIngredients";
+import { recentMealsToRepeat } from "./utils/recentMeals";
 import { CoachTabContent } from "./components/coach/CoachTabContent";
 import { AccessRevokedNoticeModal } from "./components/coach/AccessRevokedNoticeModal";
 import { ActivateCoachModal } from "./components/coach/ActivateCoachModal";
-import { StepsWidget } from "./components/StepsWidget";
+import { QuickAddFab } from "./components/QuickAddSheet";
 import { CoachProvider, useCoach } from "./hooks/useCoach";
 
-type TabId = "home" | "recipe" | "meals" | "products" | "progress" | "journal" | "coach";
+type TabId = "home" | "journal" | "progress" | "library" | "coach";
+type LibraryTabId = "products" | "meals" | "recipe";
 
 const TABS: { id: TabId; icon: string; label: string }[] = [
-  { id: "home",     icon: "home",             label: "ראשי"    },
-  { id: "recipe",   icon: "restaurant_menu",  label: "מתכון"   },
-  { id: "meals",    icon: "lunch_dining",     label: "ארוחות"  },
-  { id: "products", icon: "inventory_2",      label: "מוצרים"  },
-  { id: "progress", icon: "show_chart",       label: "התקדמות" },
-  { id: "journal",  icon: "menu_book",        label: "יומן"    },
-  { id: "coach",    icon: "supervisor_account", label: "מאמן"  },
+  { id: "home",     icon: "home",               label: "ראשי"    },
+  { id: "journal",  icon: "menu_book",          label: "יומן"    },
+  { id: "progress", icon: "show_chart",         label: "התקדמות" },
+  { id: "library",  icon: "local_library",      label: "ספרייה"  },
+  { id: "coach",    icon: "supervisor_account", label: "מאמן"    },
+];
+
+/** תתי־לשוניות בתוך עמוד הספרייה */
+const LIBRARY_TABS: { id: LibraryTabId; icon: string; label: string }[] = [
+  { id: "products", icon: "inventory_2",     label: "מוצרים" },
+  { id: "meals",    icon: "lunch_dining",    label: "ארוחות" },
+  { id: "recipe",   icon: "restaurant_menu", label: "מתכון"  },
 ];
 
 const DEFAULT_ROW_COUNT = 4;
@@ -110,6 +116,7 @@ function AppShell({
     return "home";
   });
   const [journalInitialDate, setJournalInitialDate] = useState<string | null>(null);
+  const [libraryTab, setLibraryTab] = useState<LibraryTabId>("products");
   const [recipeName, setRecipeName] = useState("");
   const [servings, setServings] = useState(1);
   const [recipeSaved, setRecipeSaved] = useState(false);
@@ -234,7 +241,7 @@ function AppShell({
       setShowOnboarding(true);
       setOnboardingStep(0);
       setDontShowOnboardingAgain(false);
-      setActiveTab("recipe");
+      openLibrary("recipe");
     } catch {
       // ignore storage errors
     }
@@ -286,13 +293,19 @@ function AppShell({
     setOnboardingStep(0);
     setDontShowOnboardingAgain(false);
     setShowOnboarding(true);
-    setActiveTab("recipe");
+    openLibrary("recipe");
   }, []);
 
   const openPlanWizard = useCallback(() => {
     setSettingsOpen(false);
     setPlanWizardOpen(true);
     setActiveTab("home");
+  }, []);
+
+  /** מעבר לעמוד הספרייה עם תת־לשונית מבוקשת */
+  const openLibrary = useCallback((tab: LibraryTabId) => {
+    setLibraryTab(tab);
+    setActiveTab("library");
   }, []);
 
   const handlePlanComplete = useCallback(
@@ -696,56 +709,79 @@ function AppShell({
 
         {/* ── HOME ── */}
         {activeTab === "home" && (
-          <>
-            <DailyTracker
-              state={daily.state}
-              history={daily.history}
-              streak={daily.streak}
-              setTarget={daily.setTarget}
-              addEntry={addEntryWithToast}
-              removeEntry={removeEntryWithToast}
-              resetDay={resetDayWithToast}
-              personalPlan={personalPlan.plan}
-              onOpenPlanWizard={openPlanWizard}
-              personalProducts={userProducts.products}
-              goalTipsContext={
-                body.metrics
-                  ? {
-                      goal: body.metrics.goal,
-                      currentWeightKg: body.metrics.currentWeightKg,
-                      goalWeightKg: body.metrics.goalWeightKg ?? null,
-                      heightCm: body.metrics.heightCm,
-                    }
-                  : null
-              }
-              water={water}
-              afterWater={
-                <>
-                  <StepsWidget
-                    stepsToday={daily.state.stepsToday}
-                    stepsGoal={daily.state.stepsGoal}
-                    onSetSteps={daily.setSteps}
-                    onSetGoal={daily.setStepsGoal}
-                  />
-                  <VitaminsSection hook={vitamins} />
-                </>
-              }
-              onDayClick={(date) => {
-                setJournalInitialDate(date);
-                setActiveTab("journal");
-              }}
-              macroTargets={settings.macroTargets}
-              onMacroTargetsChange={(targets) => patchSettings({ macroTargets: targets })}
-            />
-            <div className="page-container" style={{ paddingTop: 0 }}>
-              <InsightsCard today={daily.state} history={daily.history} />
-            </div>
-          </>
+          <DailyTracker
+            state={daily.state}
+            history={daily.history}
+            streak={daily.streak}
+            setTarget={daily.setTarget}
+            addEntry={addEntryWithToast}
+            removeEntry={removeEntryWithToast}
+            resetDay={resetDayWithToast}
+            water={water}
+            afterWater={<VitaminsSection hook={vitamins} />}
+            macroTargets={settings.macroTargets}
+            onMacroTargetsChange={(targets) => patchSettings({ macroTargets: targets })}
+          />
         )}
 
-        {/* ── RECIPE ── */}
-        {activeTab === "recipe" && (
-          <div className="page-container">
+        {/* ── LIBRARY (מוצרים + ארוחות + מתכון בעמוד אחד) ── */}
+        {activeTab === "library" && (
+          <div className="library-page">
+            <div className="page-container library-tabs-wrap">
+              <div className="library-tabs" role="tablist" aria-label="ספרייה">
+                {LIBRARY_TABS.map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={libraryTab === tab.id}
+                    className={`library-tab${libraryTab === tab.id ? " active" : ""}`}
+                    onClick={() => setLibraryTab(tab.id)}
+                  >
+                    <span className="material-symbols-outlined">{tab.icon}</span>
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {libraryTab === "products" && (
+          <MyProductsSection
+            userId={userId}
+            products={userProducts.products}
+            onAddProduct={addProductWithToast}
+            onDeleteProduct={deleteProductWithToast}
+            onAddToDaily={addEntryWithToast}
+          />
+            )}
+
+            {libraryTab === "meals" && (
+              <div className="page-container">
+
+            <div className="page-hero">
+              <span className="material-symbols-outlined page-hero-icon">lunch_dining</span>
+              <div>
+                <h2 className="page-title">ארוחות</h2>
+                <p className="page-subtitle">הוסיפו ארוחות ומתכונים שמורים ליומן היומי</p>
+              </div>
+            </div>
+
+            {/* My saved recipes — pick grams → add to daily */}
+            <MyRecipesSection
+              recipes={savedRecipes.recipes}
+              onDeleteRecipe={deleteRecipeWithToast}
+              onAddToDaily={addEntryWithToast}
+            />
+
+            {/* Freestyle meals */}
+            <MealsSection userId={userId} onAddToDaily={addEntryWithToast} personalProducts={userProducts.products} />
+          
+              </div>
+            )}
+
+            {libraryTab === "recipe" && (
+              <div className="page-container">
+
             <div className="page-hero">
               <span className="material-symbols-outlined page-hero-icon">restaurant_menu</span>
               <div>
@@ -875,41 +911,10 @@ function AppShell({
                 </button>
               </div>
             )}
-          </div>
-        )}
-
-        {/* ── MEALS ── */}
-        {activeTab === "meals" && (
-          <div className="page-container">
-            <div className="page-hero">
-              <span className="material-symbols-outlined page-hero-icon">lunch_dining</span>
-              <div>
-                <h2 className="page-title">ארוחות</h2>
-                <p className="page-subtitle">הוסיפו ארוחות ומתכונים שמורים ליומן היומי</p>
+          
               </div>
-            </div>
-
-            {/* My saved recipes — pick grams → add to daily */}
-            <MyRecipesSection
-              recipes={savedRecipes.recipes}
-              onDeleteRecipe={deleteRecipeWithToast}
-              onAddToDaily={addEntryWithToast}
-            />
-
-            {/* Freestyle meals */}
-            <MealsSection userId={userId} onAddToDaily={addEntryWithToast} personalProducts={userProducts.products} />
+            )}
           </div>
-        )}
-
-        {/* ── PRODUCTS ── */}
-        {activeTab === "products" && (
-          <MyProductsSection
-            userId={userId}
-            products={userProducts.products}
-            onAddProduct={addProductWithToast}
-            onDeleteProduct={deleteProductWithToast}
-            onAddToDaily={addEntryWithToast}
-          />
         )}
 
         {/* ── PROGRESS ── */}
@@ -921,6 +926,8 @@ function AppShell({
             history={daily.history}
             onSetSteps={daily.setSteps}
             onSetStepsGoal={daily.setStepsGoal}
+            personalPlan={personalPlan.plan}
+            onOpenPlanWizard={openPlanWizard}
           />
         )}
 
@@ -983,7 +990,7 @@ function AppShell({
         onComplete={handlePlanComplete}
         onGoToRecipes={() => {
           setPlanWizardOpen(false);
-          setActiveTab("recipe");
+          openLibrary("recipe");
         }}
       />
 
@@ -1042,6 +1049,15 @@ function AppShell({
             </p>
           </div>
         </div>
+      )}
+
+      {/* כפתור הוספה קבוע — פותח גיליון הוספה מכל מסך (חוץ ממסך המאמן) */}
+      {activeTab !== "coach" && (
+        <QuickAddFab
+          onAdd={addEntryWithToast}
+          personalProducts={userProducts.products}
+          repeatMeals={recentMealsToRepeat([daily.state, ...daily.history])}
+        />
       )}
 
       {/* Bottom navigation */}

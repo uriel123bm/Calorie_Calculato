@@ -4,7 +4,7 @@ import { DailyTracker } from "../DailyTracker";
 import type { DailyTrackerState } from "../../types";
 
 describe("DailyTracker", () => {
-  it("renders daily tracker data and manual add section", () => {
+  it("renders today's ring, macros and meals on home", () => {
     const state: DailyTrackerState = {
       date: "2026-04-28",
       targetCalories: 2200,
@@ -24,41 +24,17 @@ describe("DailyTracker", () => {
     );
 
     expect(screen.getByText("קלוריות היומיות")).toBeInTheDocument();
-    expect(screen.getByText("הוסף ערך ידני")).toBeInTheDocument();
     expect(screen.getByLabelText("יעד יומי (קלוריות):")).toBeInTheDocument();
-    expect(screen.getByText("שם הפריט")).toBeInTheDocument();
-    expect(screen.getByText("יחידת מידה")).toBeInTheDocument();
+    expect(screen.getByText("חלבון")).toBeInTheDocument();
+    expect(screen.getByText("ארוחות היום (0)")).toBeInTheDocument();
+    expect(screen.getByText("לא נרשמו ארוחות להיום")).toBeInTheDocument();
   });
 
-  it("offers the four newest meals as one-tap repeats", () => {
-    const entry = (id: string, name: string, addedAt: number) => ({
-      id,
-      name,
-      calories: 100,
-      protein: 1,
-      carbohydrates: 2,
-      fat: 3,
-      addedAt,
-    });
+  it("keeps the manual form and the steps ring off home", () => {
     render(
       <DailyTracker
-        state={{
-          date: "2026-04-28",
-          targetCalories: 2200,
-          entries: [entry("today", "ביצה", 5)],
-        }}
-        history={[
-          {
-            date: "2026-04-27",
-            targetCalories: 2200,
-            entries: [
-              entry("a", "לחם", 4),
-              entry("b", "טונה", 3),
-              entry("c", "אורז", 2),
-              entry("d", "יוגורט", 1),
-            ],
-          },
-        ]}
+        state={{ date: "2026-04-28", targetCalories: 2200, entries: [] }}
+        history={[]}
         streak={0}
         setTarget={() => {}}
         addEntry={() => {}}
@@ -67,13 +43,48 @@ describe("DailyTracker", () => {
       />
     );
 
-    expect(screen.getByText("אכלתי שוב")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "ביצה" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "לחם" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "טונה" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "אורז" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "יוגורט" })).not.toBeInTheDocument();
+    // הזנה ידנית עברה לגיליון ההוספה
+    expect(screen.queryByText("הוסף ערך ידני")).not.toBeInTheDocument();
+    expect(screen.queryByText("שם הפריט")).not.toBeInTheDocument();
+    // טבעת הצעדים הוסרה מהבית
+    expect(screen.queryByText(/צעדים/)).not.toBeInTheDocument();
   });
+
+  it("lists today's meals grouped by meal type", () => {
+    const state: DailyTrackerState = {
+      date: "2026-04-28",
+      targetCalories: 2200,
+      entries: [
+        {
+          id: "e1",
+          name: "חביתה",
+          calories: 300,
+          protein: 20,
+          carbohydrates: 2,
+          fat: 18,
+          addedAt: 1,
+          mealType: "breakfast",
+        },
+      ],
+    };
+
+    render(
+      <DailyTracker
+        state={state}
+        history={[]}
+        streak={0}
+        setTarget={() => {}}
+        addEntry={() => {}}
+        removeEntry={() => {}}
+        resetDay={() => {}}
+      />
+    );
+
+    expect(screen.getByText("ארוחות היום (1)")).toBeInTheDocument();
+    expect(screen.getByText("חביתה")).toBeInTheDocument();
+    expect(screen.getByText("ארוחת בוקר")).toBeInTheDocument();
+  });
+
   describe("copy last logged day", () => {
     const e = (id: string, name: string) => ({
       id,
