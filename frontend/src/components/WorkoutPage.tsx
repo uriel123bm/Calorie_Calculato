@@ -10,6 +10,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useWorkoutLog } from "../hooks/useWorkoutLog";
+import { formatRest, useRestTimer } from "../hooks/useRestTimer";
 import type { WorkoutExercise, WorkoutSessionStatus, WorkoutSet } from "../types/workout";
 import {
   SESSION_STATUS_OPTIONS,
@@ -18,6 +19,7 @@ import {
   exerciseMeta,
   findPreviousExercise,
   formatComparison,
+  isSetPerformed,
   nextOpenSet,
   plannedRepsForSet,
   prefillNote,
@@ -195,6 +197,7 @@ function ExerciseCard({
 export function WorkoutPage({ userId, todayDate }: Props) {
   const [viewDate, setViewDate] = useState(todayDate);
   const log = useWorkoutLog(userId, viewDate, todayDate);
+  const rest = useRestTimer();
   const [openId, setOpenId] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [swapId, setSwapId] = useState<string | null>(null);
@@ -372,7 +375,14 @@ export function WorkoutPage({ userId, todayDate }: Props) {
                       globalNextSet && globalNextSet.exerciseId === exercise.id ? globalNextSet.setId : null
                     }
                     onToggle={() => setOpenId((current) => (current === exercise.id ? null : exercise.id))}
-                    onPatchSet={(setId, patch) => log.patchSet(exercise.id, setId, patch)}
+                    onPatchSet={(setId, patch) => {
+                      const before = exercise.sets.find((set) => set.id === setId);
+                      log.patchSet(exercise.id, setId, patch);
+                      const justPerformed = typeof patch.reps === "number" && patch.reps > 0;
+                      if (justPerformed && !(before && isSetPerformed(before))) {
+                        rest.start(exercise.restSec, exercise.name);
+                      }
+                    }}
                     onAddSet={() => log.addSet(exercise.id)}
                     onRemove={() => log.removeExercise(exercise.id)}
                     onSwap={() => setSwapId(exercise.id)}
@@ -390,6 +400,31 @@ export function WorkoutPage({ userId, todayDate }: Props) {
           </>
         )}
       </section>
+
+      {/* ── מנוחה בין סטים ── */}
+      {rest.timer && (
+        <div
+          className={`wt-rest${rest.finished ? " is-done" : ""}`}
+          role="status"
+          aria-live="polite"
+        >
+          <span className="material-symbols-outlined wt-rest-icon" aria-hidden="true">
+            {rest.finished ? "notifications_active" : "timer"}
+          </span>
+          <span className="wt-rest-time" dir="ltr">
+            {formatRest(rest.remaining)}
+          </span>
+          <span className="wt-rest-label">
+            {rest.finished ? "המנוחה הסתיימה" : `מנוחה · ${rest.timer.exerciseName}`}
+          </span>
+          <button type="button" className="wt-rest-btn" onClick={() => rest.addTime(15)}>
+            +15 שנ׳
+          </button>
+          <button type="button" className="wt-rest-btn" onClick={rest.skip}>
+            דלג
+          </button>
+        </div>
+      )}
 
       {/* ── פעולה ראשית ── */}
       <div className="wt-bar">

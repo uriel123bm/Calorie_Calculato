@@ -18,7 +18,6 @@ import { entryToDailyInput } from "../utils/recentMeals";
 import { lastLoggedDay } from "../utils/copyLastDay";
 import { SwipeDeleteRow } from "./SwipeDeleteRow";
 import type { UseWaterTrackerResult } from "../hooks/useWaterTracker";
-import { CUP_ML } from "../hooks/useWaterTracker";
 
 export interface MacroTargets {
   protein: number;
@@ -135,60 +134,6 @@ function WaterWidget({ water }: { water: UseWaterTrackerResult }) {
   );
 }
 
-/**
- * שורת שתייה קומפקטית לבית — שורה אחת עם פס התקדמות וכפתורי הוספה מהירה.
- * הרחבה מציגה את כל הפרטים (יעד, ביטול אחרון).
- */
-function WaterCompactRow({ water }: { water: UseWaterTrackerResult }) {
-  const { totalMl, pct, state, addWater } = water;
-  const [expanded, setExpanded] = useState(false);
-
-  const goalLiters = (state.goalMl / 1000).toFixed(1);
-  const totalLiters = (totalMl / 1000).toFixed(2);
-
-  return (
-    <section className={`section water-compact${expanded ? " water-compact--open" : ""}`}>
-      <div className="water-compact-row">
-        <span className="material-symbols-outlined water-compact-icon">water_drop</span>
-        <div className="water-compact-body">
-          <div className="water-compact-top">
-            <span className="water-compact-title">שתייה</span>
-            <span className="water-compact-amount" dir="ltr">
-              {totalLiters} / {goalLiters} ל׳
-            </span>
-          </div>
-          <div className="water-progress-bar water-compact-bar">
-            <div className="water-progress-fill" style={{ width: `${pct}%` }} />
-          </div>
-        </div>
-        <button
-          type="button"
-          className="ghost water-compact-more"
-          onClick={() => setExpanded((v) => !v)}
-          aria-expanded={expanded}
-          aria-label={expanded ? "הסתר פרטי שתייה" : "פרטי שתייה"}
-        >
-          <span className="material-symbols-outlined">{expanded ? "expand_less" : "expand_more"}</span>
-        </button>
-      </div>
-
-      <div className="water-compact-quick">
-        <button type="button" className="ghost water-btn" onClick={() => addWater(CUP_ML)}>
-          +כוס
-        </button>
-        <button type="button" className="ghost water-btn" onClick={() => addWater(500)}>
-          +חצי ליטר
-        </button>
-        <button type="button" className="ghost water-btn" onClick={() => addWater(1000)}>
-          +ליטר
-        </button>
-      </div>
-
-      {expanded && <WaterWidget water={water} />}
-    </section>
-  );
-}
-
 const DEFAULT_MACRO_TARGETS: MacroTargets = { protein: 120, carbs: 250, fat: 70 };
 
 export function DailyTracker({
@@ -210,6 +155,7 @@ export function DailyTracker({
   const [expandedEntryId, setExpandedEntryId] = useState<string | null>(null);
   const [editingMacros, setEditingMacros] = useState(false);
   const [draftMacros, setDraftMacros] = useState<MacroTargets>(macroTargets ?? DEFAULT_MACRO_TARGETS);
+  const [panel, setPanel] = useState<null | "water" | "vitamins">(null);
 
   const copyableDay = useMemo(
     () => (state.entries.length === 0 ? lastLoggedDay(history, state.date) : null),
@@ -596,30 +542,72 @@ export function DailyTracker({
         </div>
       </div>
 
-      {/* ── היומן — כרטיס במסך הראשי ── */}
-      {onOpenJournal && (
-        <button type="button" className="journal-card" onClick={onOpenJournal}>
-          <span className="journal-card-icon material-symbols-outlined">menu_book</span>
-          <span className="journal-card-body">
-            <span className="journal-card-title">היומן</span>
-            <span className="journal-card-sub">
-              {state.entries.length > 0
-                ? `${state.entries.length} ארוחות היום · ${Math.round(totals.calories)} קל׳`
-                : "אין ארוחות רשומות היום"}
-              {" · "}
-              פירוט יומי ולוח שנה
+      {/* ── שלוש שורות מקוצרות: יומן, שתייה, ויטמינים ── */}
+      <div className="home-chips">
+        {onOpenJournal && (
+          <button type="button" className="home-chip" onClick={onOpenJournal}>
+            <span className="material-symbols-outlined home-chip-icon" aria-hidden="true">
+              menu_book
             </span>
-          </span>
-          <span className="journal-card-chevron material-symbols-outlined" aria-hidden="true">
-            chevron_left
-          </span>
-        </button>
+            <span className="home-chip-text">
+              <span className="home-chip-title">היומן</span>
+              <span className="home-chip-meta">
+                {state.entries.length} ארוחות · {Math.round(totals.calories)} קל׳
+              </span>
+            </span>
+          </button>
+        )}
+        {water && (
+          <button type="button" className="home-chip" onClick={() => setPanel("water")}>
+            <span className="material-symbols-outlined home-chip-icon" aria-hidden="true">
+              water_drop
+            </span>
+            <span className="home-chip-text">
+              <span className="home-chip-title">שתייה</span>
+              <span className="home-chip-meta" dir="ltr">
+                {(water.totalMl / 1000).toFixed(2)} / {(water.state.goalMl / 1000).toFixed(1)}
+              </span>
+            </span>
+          </button>
+        )}
+        {afterWater && (
+          <button type="button" className="home-chip" onClick={() => setPanel("vitamins")}>
+            <span className="material-symbols-outlined home-chip-icon" aria-hidden="true">
+              medication
+            </span>
+            <span className="home-chip-text">
+              <span className="home-chip-title">ויטמינים</span>
+              <span className="home-chip-meta">תוספים יומיים</span>
+            </span>
+          </button>
+        )}
+      </div>
+
+      {panel && (
+        <div
+          className="home-panel-overlay"
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setPanel(null);
+          }}
+        >
+          <div
+            className="home-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label={panel === "water" ? "שתייה" : "ויטמינים ותוספים"}
+          >
+            <div className="home-panel-head">
+              <h3>{panel === "water" ? "שתייה" : "ויטמינים ותוספים"}</h3>
+              <button type="button" className="ghost" onClick={() => setPanel(null)} aria-label="סגור">
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+            {panel === "water" && water && <WaterWidget water={water} />}
+            {panel === "vitamins" && afterWater}
+          </div>
+        </div>
       )}
-
-      {/* ── שתייה (שורה קומפקטית) ── */}
-      {water && <WaterCompactRow water={water} />}
-
-      {afterWater}
     </div>
   );
 }

@@ -23,6 +23,7 @@ import { useDailyTracker } from "./hooks/useDailyTracker";
 import { useVitamins } from "./hooks/useVitamins";
 import { usePushNotifications } from "./hooks/usePushNotifications";
 import { ReminderTimesSheet } from "./components/ReminderTimesSheet";
+import { BackupSheet } from "./components/BackupSheet";
 import { applyTheme } from "./hooks/useDarkMode";
 import { useWaterTracker } from "./hooks/useWaterTracker";
 import { useUserSettings } from "./hooks/useUserSettings";
@@ -127,6 +128,7 @@ function AppShell({
   const [onboardingStep, setOnboardingStep] = useState(0);
   const [dontShowOnboardingAgain, setDontShowOnboardingAgain] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [backupOpen, setBackupOpen] = useState(false);
   const [reminderSheetOpen, setReminderSheetOpen] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
   const [planWizardOpen, setPlanWizardOpen] = useState(false);
@@ -564,6 +566,17 @@ function AppShell({
             <div className="settings-menu" role="menu" aria-label="תפריט הגדרות">
               <button type="button" className="settings-menu-item" role="menuitem" onClick={handleCheckUpdates}>
                 בדוק עדכונים
+              </button>
+              <button
+                type="button"
+                className="settings-menu-item"
+                role="menuitem"
+                onClick={() => {
+                  setSettingsOpen(false);
+                  setBackupOpen(true);
+                }}
+              >
+                גיבוי ושחזור
               </button>
               <button
                 type="button"
@@ -1074,6 +1087,8 @@ function AppShell({
           </div>
         </div>
       )}
+
+      <BackupSheet open={backupOpen} userId={userId} onClose={() => setBackupOpen(false)} />
 
       <ReminderTimesSheet
         open={reminderSheetOpen}

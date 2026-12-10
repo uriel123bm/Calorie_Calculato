@@ -9028,3 +9028,182 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   .wt-fail { min-width: 56px; }
   .wt-bar { padding: 10px 12px; }
 }
+
+/* ── מנוחה בין סטים ── */
+.wt-rest {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 84px);
+  z-index: 46;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--primary-soft);
+  border-top: 1px solid var(--primary-tint);
+  color: var(--primary-deep);
+}
+
+.wt-rest.is-done {
+  background: var(--primary);
+  color: #fff;
+  border-top-color: var(--primary-deep);
+}
+
+.wt-rest-icon { font-size: 20px; }
+
+.wt-rest-time {
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  min-width: 44px;
+}
+
+.wt-rest-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wt-rest-btn {
+  flex: none;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ── שלוש שורות מקוצרות במסך הראשי ── */
+.home-chips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.home-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: 10px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  font-family: inherit;
+  color: var(--on-surface);
+  cursor: pointer;
+  text-align: center;
+}
+
+.home-chip-icon { font-size: 22px; color: var(--primary); }
+
+.home-chip-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+
+.home-chip-title { font-size: 14px; font-weight: 700; }
+
+.home-chip-meta {
+  font-size: 12px;
+  color: var(--on-surface-var);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.home-panel-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(29, 41, 37, 0.35);
+}
+
+.home-panel {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: var(--surface-card);
+  border-radius: 20px 20px 0 0;
+  padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -8px 30px rgba(29, 41, 37, 0.18);
+}
+
+.home-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.home-panel-head h3 { margin: 0; font-size: 17px; font-weight: 700; color: var(--on-surface); }
+
+/* ── גיבוי ושחזור ── */
+.backup-note {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--on-surface);
+}
+
+.backup-summary {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--on-surface-var);
+}
+
+.backup-actions { display: flex; flex-direction: column; gap: 8px; }
+
+.backup-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--surface-card);
+  color: var(--on-surface);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.backup-btn.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-on, #fff);
+}
+
+.backup-file-input { display: none; }
+
+.backup-message {
+  margin: 12px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary-deep);
+}
+
+.backup-error {
+  margin: 12px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--error);
+}
