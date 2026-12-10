@@ -6,8 +6,6 @@
  * data so the plan can grow by appending one entry to `exercises`.
  */
 
-export type WorkoutSetStatus = "done" | "partial" | "missed";
-
 /** Status of the whole workout, the way his plan app records it. */
 export type WorkoutSessionStatus = "not_done" | "full" | "partial";
 
@@ -16,8 +14,6 @@ export interface WorkoutSet {
   /** null = not filled in yet (bodyweight exercises may stay 0). */
   weightKg: number | null;
   reps: number | null;
-  /** null = the set has not been marked yet. */
-  status: WorkoutSetStatus | null;
   /** Optional failure flag ("כשל") — never required to save a set. */
   failed?: boolean;
 }

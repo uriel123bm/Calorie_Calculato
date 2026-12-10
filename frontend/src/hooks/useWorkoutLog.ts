@@ -58,7 +58,7 @@ export interface UseWorkoutLogResult {
   patchSet: (
     exerciseId: string,
     setId: string,
-    patch: Partial<Pick<WorkoutSet, "weightKg" | "reps" | "status" | "failed">>
+    patch: Partial<Pick<WorkoutSet, "weightKg" | "reps" | "failed">>
   ) => void;
   addExercise: (name: string, sets: number, restSec: number) => void;
   addSet: (exerciseId: string) => void;
@@ -69,7 +69,11 @@ export interface UseWorkoutLogResult {
   substituteExercise: (exerciseId: string, name: string) => void;
 }
 
-export function useWorkoutLog(userId: string, todayDate: string): UseWorkoutLogResult {
+export function useWorkoutLog(
+  userId: string,
+  activeDate: string,
+  todayDate: string = activeDate
+): UseWorkoutLogResult {
   const [sessions, setSessions] = useState<WorkoutSession[]>(() => loadWorkoutLog(userId).sessions);
   const [weeklyTarget, setWeeklyTarget] = useState<number>(() => readWeeklyTarget(userId));
   const [ready, setReady] = useState(() => isSyncHydrated(userId));
@@ -121,35 +125,37 @@ export function useWorkoutLog(userId: string, todayDate: string): UseWorkoutLogR
   /** Today always has a session built from the template; empty leftovers are dropped. */
   useEffect(() => {
     if (!ready) return;
-    const hasToday = sessions.some((session) => session.date === todayDate);
-    const pruned = sessions.filter((session) => session.date >= todayDate || !isSessionEmpty(session));
-    if (hasToday && pruned.length === sessions.length) return;
-    const next = hasToday
+    const hasActive = sessions.some((session) => session.date === activeDate);
+    const pruned = sessions.filter(
+      (session) => !isSessionEmpty(session) || session.date === todayDate || session.date === activeDate
+    );
+    if (hasActive && pruned.length === sessions.length) return;
+    const next = hasActive
       ? pruned
-      : [buildSessionFromTemplate(DEFAULT_WORKOUT_TEMPLATE, todayDate, pruned), ...pruned];
+      : [buildSessionFromTemplate(DEFAULT_WORKOUT_TEMPLATE, activeDate, pruned), ...pruned];
     persist(next);
-  }, [ready, sessions, todayDate, persist]);
+  }, [ready, sessions, activeDate, todayDate, persist]);
 
   const todaySession = useMemo(
-    () => sessions.find((session) => session.date === todayDate) ?? null,
-    [sessions, todayDate]
+    () => sessions.find((session) => session.date === activeDate) ?? null,
+    [sessions, activeDate]
   );
 
   const patchToday = useCallback(
     (updater: (session: WorkoutSession) => WorkoutSession) => {
       const next = sessions.map((session) =>
-        session.date === todayDate ? { ...updater(session), updatedAt: Date.now() } : session
+        session.date === activeDate ? { ...updater(session), updatedAt: Date.now() } : session
       );
       persist(next);
     },
-    [sessions, todayDate, persist]
+    [sessions, activeDate, persist]
   );
 
   const patchSet = useCallback(
     (
       exerciseId: string,
       setId: string,
-      patch: Partial<Pick<WorkoutSet, "weightKg" | "reps" | "status" | "failed">>
+      patch: Partial<Pick<WorkoutSet, "weightKg" | "reps" | "failed">>
     ) => {
       patchToday((session) => ({
         ...session,

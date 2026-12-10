@@ -1,30 +1,30 @@
 /**
- * אימונים — today's workout, one expandable row per exercise.
+ * אימונים — the workout screen.
  *
- * Follows the shape of his plan app: a week strip, a workout card with a
- * done/partial/not-done status, exercises that carry sets, reps and rest, and
- * weight + reps prefilled from the previous session of the same exercise.
- * On top of that every set has its own done/partial/not-done state (his ask)
- * and an optional failure flag.
+ * One week strip at the top (past days can be opened, future days cannot),
+ * one card for the day's workout, one collapsed row per exercise, and one
+ * primary action in a sticky bar at the bottom.
+ *
+ * A set is just weight, reps and an optional failure flag. The three states
+ * (לא בוצע / בוצע במלואו / בוצע חלקית) belong to the whole workout.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useWorkoutLog } from "../hooks/useWorkoutLog";
-import type { WorkoutExercise, WorkoutSet, WorkoutSetStatus } from "../types/workout";
+import type { WorkoutExercise, WorkoutSessionStatus, WorkoutSet } from "../types/workout";
 import {
   SESSION_STATUS_OPTIONS,
-  SET_STATUS_OPTIONS,
   WEEKDAY_LABELS,
   compareToPrevious,
+  exerciseMeta,
   findPreviousExercise,
   formatComparison,
-  isSessionTrained,
+  nextOpenSet,
   plannedRepsForSet,
   prefillNote,
-  restLabel,
+  sessionHeading,
   sessionSetTotals,
   sessionStatus,
   setCounts,
-  setsLabel,
   weekDates,
   weekTotals,
 } from "../utils/workout";
@@ -35,10 +35,6 @@ interface Props {
   todayDate: string;
 }
 
-function formatClock(ts: number): string {
-  return new Date(ts).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
-}
-
 function parseNumber(raw: string): number | null {
   if (raw.trim() === "") return null;
   const value = Number(raw);
@@ -46,77 +42,65 @@ function parseNumber(raw: string): number | null {
   return value;
 }
 
-type SetPatch = Partial<Pick<WorkoutSet, "weightKg" | "reps" | "status" | "failed">>;
+type SetPatch = Partial<Pick<WorkoutSet, "weightKg" | "reps" | "failed">>;
 
 function SetRow({
   set,
   index,
   exercise,
+  isNext,
   onPatch,
 }: {
   set: WorkoutSet;
   index: number;
   exercise: WorkoutExercise;
+  isNext: boolean;
   onPatch: (patch: SetPatch) => void;
 }) {
   const target = plannedRepsForSet(exercise, index);
   return (
-    <li className={`workout-set${set.status ? ` workout-set--${set.status}` : ""}`}>
-      <div className="workout-set-top">
-        <span className="workout-set-index">{index + 1}</span>
-        <label className="workout-set-field">
-          <input
-            type="number"
-            inputMode="decimal"
-            min={0}
-            step={0.5}
-            value={set.weightKg ?? ""}
-            onChange={(event) => onPatch({ weightKg: parseNumber(event.target.value) })}
-            aria-label={`משקל סט ${index + 1} בק״ג`}
-            placeholder="—"
-          />
-          <span className="workout-set-unit">ק״ג</span>
-        </label>
-        <label className="workout-set-field">
-          <input
-            type="number"
-            inputMode="numeric"
-            min={0}
-            step={1}
-            value={set.reps ?? ""}
-            onChange={(event) => onPatch({ reps: parseNumber(event.target.value) })}
-            aria-label={`חזרות סט ${index + 1}`}
-            placeholder={target === "max" ? "מקס׳" : String(target)}
-          />
-          <span className="workout-set-unit">חזרות</span>
-        </label>
-        <button
-          type="button"
-          className={`workout-set-flag${set.failed ? " is-on" : ""}`}
-          onClick={() => onPatch({ failed: !set.failed })}
-          aria-pressed={Boolean(set.failed)}
-          title="סימון כשל (אופציונלי)"
-        >
-          <span className="material-symbols-outlined">flag</span>
-          כשל
-        </button>
-      </div>
-      <div className="workout-set-status" role="group" aria-label={`מצב סט ${index + 1}`}>
-        {SET_STATUS_OPTIONS.map((option) => {
-          const active = set.status === option.id;
-          return (
-            <button
-              key={option.id}
-              type="button"
-              className={`workout-status-chip workout-status-chip--${option.id}${active ? " is-active" : ""}`}
-              aria-pressed={active}
-              onClick={() => onPatch({ status: active ? null : (option.id as WorkoutSetStatus) })}
-            >
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
+    <li className={`wt-set${isNext ? " is-next" : ""}`}>
+      <span className="wt-set-idx" aria-hidden="true">
+        {index + 1}
+      </span>
+      <label className="wt-field">
+        <input
+          type="number"
+          inputMode="decimal"
+          min={0}
+          step={0.5}
+          value={set.weightKg ?? ""}
+          onChange={(event) => onPatch({ weightKg: parseNumber(event.target.value) })}
+          aria-label={`משקל סט ${index + 1} בק״ג`}
+          placeholder="—"
+        />
+        <span className="wt-unit">ק״ג</span>
+      </label>
+      <label className="wt-field">
+        <input
+          type="number"
+          inputMode="numeric"
+          min={0}
+          step={1}
+          value={set.reps ?? ""}
+          onChange={(event) => onPatch({ reps: parseNumber(event.target.value) })}
+          aria-label={`חזרות סט ${index + 1}`}
+          placeholder={target === "max" ? "מקס׳" : String(target)}
+        />
+        <span className="wt-unit">חזרות</span>
+      </label>
+      <button
+        type="button"
+        className={`wt-fail${set.failed ? " is-on" : ""}`}
+        onClick={() => onPatch({ failed: !set.failed })}
+        aria-pressed={Boolean(set.failed)}
+        aria-label={`סט ${index + 1}: ${set.failed ? "עד כשל" : "לא עד כשל"}`}
+      >
+        <span className="material-symbols-outlined" aria-hidden="true">
+          flag
+        </span>
+        {set.failed ? "כשל" : "לא"}
+      </button>
     </li>
   );
 }
@@ -125,6 +109,7 @@ function ExerciseCard({
   exercise,
   comparisonLine,
   expanded,
+  nextSetId,
   onToggle,
   onPatchSet,
   onAddSet,
@@ -134,6 +119,7 @@ function ExerciseCard({
   exercise: WorkoutExercise;
   comparisonLine: string | null;
   expanded: boolean;
+  nextSetId: string | null;
   onToggle: () => void;
   onPatchSet: (setId: string, patch: SetPatch) => void;
   onAddSet: () => void;
@@ -141,65 +127,63 @@ function ExerciseCard({
   onSwap: () => void;
 }) {
   const counts = setCounts(exercise);
-  const performed = counts.done + counts.partial;
+  const note = prefillNote(exercise);
 
   return (
-    <li className={`workout-ex${expanded ? " workout-ex--open" : ""}`}>
-      <button type="button" className="workout-ex-head" onClick={onToggle} aria-expanded={expanded}>
-        <span className="workout-ex-text">
-          <span className="workout-ex-name">{exercise.name}</span>
-          <span className="workout-ex-meta">
-            {setsLabel(exercise)} · {restLabel(exercise)}
+    <li className={`wt-ex${expanded ? " is-open" : ""}`}>
+      <button type="button" className="wt-ex-head" onClick={onToggle} aria-expanded={expanded}>
+        <span className="wt-ex-text">
+          <span className="wt-ex-name">
+            {exercise.name}
+            {exercise.muscle && <span className="wt-ex-muscle">{exercise.muscle}</span>}
           </span>
+          <span className="wt-ex-meta">{exerciseMeta(exercise)}</span>
         </span>
-        <span className={`workout-ex-badge${performed > 0 ? " is-done" : ""}`}>
-          {performed}/{counts.total}
+        <span className={`wt-ex-progress${counts.performed > 0 ? " is-started" : ""}`}>
+          {counts.performed}/{counts.total}
         </span>
-        <span className="material-symbols-outlined workout-ex-chevron" aria-hidden="true">
+        <span className="material-symbols-outlined wt-ex-chevron" aria-hidden="true">
           {expanded ? "expand_less" : "expand_more"}
         </span>
       </button>
 
       {expanded && (
-        <div className="workout-ex-body">
-          {exercise.muscle && <span className="workout-ex-muscle">{exercise.muscle}</span>}
-          {exercise.note && <p className="workout-ex-note">{exercise.note}</p>}
-          <p className="workout-ex-prefill">{prefillNote(exercise)}</p>
-          {comparisonLine && <p className="workout-compare">{comparisonLine}</p>}
-          <div className="workout-set-head" aria-hidden="true">
-            <span className="workout-set-head-index">סט</span>
-            <span className="workout-set-head-field">משקל (ק״ג)</span>
-            <span className="workout-set-head-field">חזרות</span>
-            <span className="workout-set-head-flag">עד כשל</span>
-          </div>
-          <ul className="workout-set-list">
+        <div className="wt-ex-body">
+          {note && <p className="wt-note">{note}</p>}
+          {exercise.note && <p className="wt-note">{exercise.note}</p>}
+          {comparisonLine && <p className="wt-compare">{comparisonLine}</p>}
+          <ul className="wt-sets">
             {exercise.sets.map((set, index) => (
               <SetRow
                 key={set.id}
                 set={set}
                 index={index}
                 exercise={exercise}
+                isNext={set.id === nextSetId}
                 onPatch={(patch) => onPatchSet(set.id, patch)}
               />
             ))}
           </ul>
-          <div className="workout-ex-actions">
-            <button type="button" className="ghost workout-ex-add-set" onClick={onAddSet}>
-              + הוספת סט
+          <div className="wt-ex-actions">
+            <button type="button" className="wt-mini" onClick={onAddSet}>
+              <span className="material-symbols-outlined" aria-hidden="true">
+                add
+              </span>
+              סט
             </button>
             {exercise.alternatives && exercise.alternatives.length > 1 && (
-              <button type="button" className="ghost workout-ex-swap" onClick={onSwap}>
+              <button type="button" className="wt-mini" onClick={onSwap}>
                 החלפת תרגיל
               </button>
             )}
             <button
               type="button"
-              className="ghost workout-ex-remove"
+              className="wt-mini wt-mini--quiet"
               onClick={() => {
                 if (window.confirm(`להסיר את "${exercise.name}" מהאימון?`)) onRemove();
               }}
             >
-              הסר תרגיל
+              הסרה
             </button>
           </div>
         </div>
@@ -209,14 +193,18 @@ function ExerciseCard({
 }
 
 export function WorkoutPage({ userId, todayDate }: Props) {
-  const log = useWorkoutLog(userId, todayDate);
+  const [viewDate, setViewDate] = useState(todayDate);
+  const log = useWorkoutLog(userId, viewDate, todayDate);
   const [openId, setOpenId] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [swapId, setSwapId] = useState<string | null>(null);
-  const [showFailureHelp, setShowFailureHelp] = useState(false);
   const [newName, setNewName] = useState("");
   const [newSets, setNewSets] = useState<number | "">(3);
   const [newRest, setNewRest] = useState<number | "">(60);
+
+  useEffect(() => {
+    setViewDate(todayDate);
+  }, [todayDate]);
 
   const session = log.todaySession;
 
@@ -234,29 +222,38 @@ export function WorkoutPage({ userId, todayDate }: Props) {
 
   const week = useMemo(() => {
     const dates = weekDates(todayDate);
-    const totals = weekTotals(log.sessions, dates);
-    const trainedDays = new Set(
-      log.sessions.filter((item) => isSessionTrained(item) && dates.includes(item.date)).map((item) => item.date)
-    );
+    const byDate = new Map(log.sessions.map((item) => [item.date, item]));
     return {
-      totals,
-      days: dates.map((date, index) => ({
-        date,
-        label: WEEKDAY_LABELS[index],
-        dayNumber: Number(date.slice(8, 10)),
-        isToday: date === todayDate,
-        isFuture: date > todayDate,
-        trained: trainedDays.has(date),
-      })),
+      totals: weekTotals(log.sessions, dates),
+      days: dates.map((date, index) => {
+        const daySession = byDate.get(date);
+        return {
+          date,
+          label: WEEKDAY_LABELS[index],
+          dayNumber: Number(date.slice(8, 10)),
+          isToday: date === todayDate,
+          isFuture: date > todayDate,
+          selected: date === viewDate,
+          status: daySession ? sessionStatus(daySession) : ("not_done" as WorkoutSessionStatus),
+        };
+      }),
     };
-  }, [log.sessions, todayDate]);
+  }, [log.sessions, todayDate, viewDate]);
 
   const totals = session ? sessionSetTotals(session) : null;
-  const completedSets = totals ? totals.done + totals.partial : 0;
-  const everTrained = log.sessions.some(isSessionTrained);
+  const performed = totals?.performed ?? 0;
   const status = session ? sessionStatus(session) : "not_done";
   const remaining = Math.max(log.weeklyTarget - week.totals.trainedDays, 0);
   const swapExercise = session?.exercises.find((exercise) => exercise.id === swapId) ?? null;
+
+  const globalNextSet = useMemo(() => {
+    if (!session) return null;
+    for (const exercise of session.exercises) {
+      const open = nextOpenSet(exercise);
+      if (open) return { exerciseId: exercise.id, setId: open.id };
+    }
+    return null;
+  }, [session]);
 
   const handleAddExercise = useCallback(() => {
     const name = newName.trim();
@@ -270,105 +267,80 @@ export function WorkoutPage({ userId, todayDate }: Props) {
     setAddOpen(false);
   }, [log, newName, newSets, newRest]);
 
+  const openFirstExercise = () => {
+    const first = session?.exercises[0];
+    if (first) setOpenId(first.id);
+  };
+
   return (
-    <div className="page-container workout-page">
-      <div className="page-hero">
-        <span className="material-symbols-outlined page-hero-icon">fitness_center</span>
-        <div>
-          <h2 className="page-title">אימונים</h2>
-          <p className="page-subtitle">
-            {new Date(`${todayDate}T00:00:00`).toLocaleDateString("he-IL", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-            })}
-            {session ? ` · ${session.name}` : ""}
-          </p>
-        </div>
-      </div>
+    <div className="page-container wt-page">
+      <header className="wt-head">
+        <h2 className="wt-title">אימונים</h2>
+        <p className="wt-sub">{sessionHeading(viewDate, session?.name)}</p>
+      </header>
 
       {/* ── השבוע ── */}
-      <section className="section workout-week">
-        <div className="workout-week-head">
-          <h2>
-            <span className="material-symbols-outlined">calendar_view_week</span>
-            השבוע
-          </h2>
-          <span className="workout-week-count">
-            {week.totals.trainedDays} מתוך {log.weeklyTarget} אימונים
-          </span>
-        </div>
-        <div className="workout-week-strip">
+      <section className="wt-week" aria-label="השבוע">
+        <div className="wt-strip">
           {week.days.map((day) => (
-            <div
+            <button
               key={day.date}
+              type="button"
               className={[
-                "workout-week-cell",
-                day.trained ? "is-done" : "",
+                "wt-day",
+                day.selected ? "is-selected" : "",
                 day.isToday ? "is-today" : "",
                 day.isFuture ? "is-future" : "",
+                day.status === "full" ? "is-full" : "",
+                day.status === "partial" ? "is-partial" : "",
               ]
                 .filter(Boolean)
                 .join(" ")}
+              onClick={() => setViewDate(day.date)}
+              disabled={day.isFuture}
+              aria-pressed={day.selected}
+              aria-label={`${day.label} ${day.dayNumber}${
+                day.status === "full" ? " — בוצע במלואו" : day.status === "partial" ? " — בוצע חלקית" : ""
+              }${day.isFuture ? " — עוד לא הגיע" : ""}`}
             >
-              <span className="workout-week-label">{day.label}</span>
-              <span className="workout-week-dot" aria-hidden="true">
-                {day.trained ? "✓" : ""}
+              <span className="wt-day-label">{day.label}</span>
+              <span className="wt-day-mark" aria-hidden="true">
+                {day.status === "full" ? (
+                  <span className="material-symbols-outlined">check</span>
+                ) : day.status === "partial" ? (
+                  <span className="wt-day-half" />
+                ) : null}
               </span>
-              <span className="workout-week-date">{day.dayNumber}</span>
-            </div>
+              <span className="wt-day-num">{day.dayNumber}</span>
+            </button>
           ))}
         </div>
-        <div className="workout-week-numbers">
-          <div className="workout-week-number">
-            <span className="workout-week-number-value">{week.totals.sets}</span>
-            <span className="workout-week-number-label">סטים שנרשמו</span>
-          </div>
-          <div className="workout-week-number">
-            <span className="workout-week-number-value">{week.totals.failures}</span>
-            <span className="workout-week-number-label">עד כשל</span>
-          </div>
-        </div>
-        <p className="workout-week-note">
-          {remaining > 0
-            ? remaining === 1
-              ? `נותר אימון אחד כדי לעמוד ביעד השבועי (${log.weeklyTarget}).`
-              : `נותרו ${remaining} אימונים כדי לעמוד ביעד השבועי (${log.weeklyTarget}).`
-            : week.totals.trainedDays > 0
-              ? "היעד השבועי הושלם."
-              : "עוד לא סומן אימון השבוע."}
+        <p className="wt-week-line">
+          {week.totals.trainedDays} מתוך {log.weeklyTarget} אימונים · {week.totals.sets} סטים ·{" "}
+          {week.totals.failures} עד כשל
+          {remaining > 0 ? ` · נותרו ${remaining} השבוע` : ""}
         </p>
       </section>
 
-      {/* ── אימון היום ── */}
-      <section className="section workout-today">
-        <div className="workout-today-head">
-          <h2>
-            <span className="material-symbols-outlined">exercise</span>
-            {session ? session.name : "אימון היום"}
-          </h2>
-          {totals && (
-            <span className="workout-today-pill">
-              {completedSets}/{totals.total} סטים
-            </span>
-          )}
-        </div>
-
+      {/* ── האימון ── */}
+      <section className="wt-card">
         {!session ? (
-          <p className="hint">טוען את האימון…</p>
+          <p className="wt-note">טוען את האימון…</p>
         ) : (
           <>
-            <p className="workout-today-state">
-              {session.exercises.length} תרגילים · {totals?.total ?? 0} סטים
-              {session.finishedAt ? ` · הסתיים ב-${formatClock(session.finishedAt)}` : ""}
-            </p>
+            <div className="wt-card-head">
+              <h3 className="wt-card-title">{session.name}</h3>
+              <span className="wt-progress">
+                {performed} מתוך {totals?.total ?? 0}
+              </span>
+            </div>
 
-            <div className="workout-session-status" role="group" aria-label="סטטוס אימון">
+            <div className="wt-status" role="group" aria-label="סטטוס האימון">
               {SESSION_STATUS_OPTIONS.map((option) => (
                 <button
                   key={option.id}
                   type="button"
-                  className={`workout-session-chip${status === option.id ? " is-active" : ""}`}
+                  className={`wt-status-btn${status === option.id ? " is-active" : ""}`}
                   aria-pressed={status === option.id}
                   onClick={() => log.setSessionStatus(option.id)}
                 >
@@ -377,18 +349,18 @@ export function WorkoutPage({ userId, todayDate }: Props) {
               ))}
             </div>
 
-            {!everTrained && completedSets === 0 && (
-              <div className="workout-empty">
-                <p className="workout-empty-title">עוד לא נרשמו נתונים באימון הזה</p>
-                <p className="workout-empty-sub">
-                  פתחו תרגיל, הזינו משקל וחזרות לכל סט וסמנו מה בוצע. אפשר להוסיף תרגילים משלכם בסוף הרשימה.
-                </p>
+            {performed === 0 && (
+              <div className="wt-empty">
+                <p>עוד לא נרשמו סטים באימון הזה.</p>
+                <button type="button" className="wt-mini wt-mini--cta" onClick={openFirstExercise}>
+                  פתח את התרגיל הראשון
+                </button>
               </div>
             )}
 
-            <ul className="workout-list">
+            <ul className="wt-list">
               {session.exercises.map((exercise) => {
-                const previous = findPreviousExercise(log.sessions, exercise.name, todayDate);
+                const previous = findPreviousExercise(log.sessions, exercise.name, viewDate);
                 const comparison = compareToPrevious(exercise, previous);
                 return (
                   <ExerciseCard
@@ -396,6 +368,9 @@ export function WorkoutPage({ userId, todayDate }: Props) {
                     exercise={exercise}
                     comparisonLine={comparison ? formatComparison(comparison) : null}
                     expanded={openId === exercise.id}
+                    nextSetId={
+                      globalNextSet && globalNextSet.exerciseId === exercise.id ? globalNextSet.setId : null
+                    }
                     onToggle={() => setOpenId((current) => (current === exercise.id ? null : exercise.id))}
                     onPatchSet={(setId, patch) => log.patchSet(exercise.id, setId, patch)}
                     onAddSet={() => log.addSet(exercise.id)}
@@ -406,44 +381,31 @@ export function WorkoutPage({ userId, todayDate }: Props) {
               })}
             </ul>
 
-            <button
-              type="button"
-              className="ghost workout-failure-help"
-              onClick={() => setShowFailureHelp((value) => !value)}
-              aria-expanded={showFailureHelp}
-            >
-              מה זה כשל?
+            <button type="button" className="wt-mini wt-mini--add" onClick={() => setAddOpen(true)}>
+              <span className="material-symbols-outlined" aria-hidden="true">
+                add
+              </span>
+              תרגיל
             </button>
-            {showFailureHelp && (
-              <p className="hint workout-failure-help-text">
-                כשל הוא סט שבו לא הצלחת להשלים עוד חזרה אחת בתנועה מלאה. מסמנים אותו רק כשהוא קרה — הוא לא שדה חובה.
-              </p>
-            )}
-
-            <div className="workout-actions">
-              <button type="button" className="ghost workout-add-btn" onClick={() => setAddOpen(true)}>
-                <span className="material-symbols-outlined">add</span>
-                הוסף תרגיל
-              </button>
-              {session.finishedAt ? (
-                <button type="button" className="ghost" onClick={log.reopenSession}>
-                  בטל סיום
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="primary"
-                  onClick={log.finishSession}
-                  disabled={completedSets === 0}
-                >
-                  סיים אימון
-                </button>
-              )}
-            </div>
           </>
         )}
       </section>
 
+      {/* ── פעולה ראשית ── */}
+      <div className="wt-bar">
+        <span className="wt-bar-count">
+          {performed} מתוך {totals?.total ?? 0} סטים
+        </span>
+        {session?.finishedAt ? (
+          <button type="button" className="wt-bar-btn wt-bar-btn--done" onClick={log.reopenSession}>
+            הסתיים · בטל
+          </button>
+        ) : (
+          <button type="button" className="wt-bar-btn" onClick={log.finishSession} disabled={performed === 0}>
+            סיים אימון
+          </button>
+        )}
+      </div>
 
       {swapExercise && swapExercise.alternatives && (
         <div
@@ -461,7 +423,7 @@ export function WorkoutPage({ userId, todayDate }: Props) {
               </button>
             </div>
             <p className="hint" style={{ marginTop: 0 }}>
-              תרגילים חלופיים לאותה תנועה. המשקל והחזרות שנשמרו נשארים כפי שהם.
+              תרגילים חלופיים לאותה תנועה. המשקל והחזרות נשארים כפי שהם.
             </p>
             <ul className="workout-swap-list">
               {swapExercise.alternatives.map((option) => {
@@ -503,22 +465,23 @@ export function WorkoutPage({ userId, todayDate }: Props) {
         >
           <div className="workout-sheet" role="dialog" aria-modal="true" aria-label="הוספת תרגיל">
             <div className="workout-sheet-head">
-              <h3>תרגיל חדש</h3>
+              <h3>הוספת תרגיל</h3>
               <button type="button" className="ghost" onClick={() => setAddOpen(false)} aria-label="סגור">
                 <span className="material-symbols-outlined">close</span>
               </button>
             </div>
-            <label className="workout-field">
+            <label className="wt-sheet-field">
               <span>שם התרגיל</span>
               <input
+                type="text"
                 value={newName}
                 onChange={(event) => setNewName(event.target.value)}
-                placeholder="לדוגמה: לחיצת כתפיים"
+                placeholder="למשל: לחיצת כתפיים"
                 autoFocus
               />
             </label>
-            <div className="workout-field-row">
-              <label className="workout-field">
+            <div className="wt-sheet-row">
+              <label className="wt-sheet-field">
                 <span>סטים</span>
                 <input
                   type="number"
@@ -529,26 +492,24 @@ export function WorkoutPage({ userId, todayDate }: Props) {
                   onChange={(event) => setNewSets(event.target.value === "" ? "" : Number(event.target.value))}
                 />
               </label>
-              <label className="workout-field">
-                <span>מנוחה (שניות)</span>
+              <label className="wt-sheet-field">
+                <span>מנוחה (שנ׳)</span>
                 <input
                   type="number"
                   inputMode="numeric"
                   min={0}
-                  max={600}
-                  step={10}
+                  step={5}
                   value={newRest}
                   onChange={(event) => setNewRest(event.target.value === "" ? "" : Number(event.target.value))}
                 />
               </label>
             </div>
-            <p className="hint">משקל וחזרות ממלאים אחרי ההוספה. האפליקציה לא מציעה תרגילים בעצמה.</p>
             <div className="workout-sheet-actions">
               <button type="button" className="ghost" onClick={() => setAddOpen(false)}>
                 ביטול
               </button>
               <button type="button" className="primary" onClick={handleAddExercise} disabled={!newName.trim()}>
-                הוסף תרגיל
+                הוסף
               </button>
             </div>
           </div>

@@ -2,22 +2,19 @@
  * Pure helpers for workout tracking: building a session from the template,
  * reading what was actually performed, and comparing against the previous
  * session of the same exercise.
+ *
+ * A set is "performed" once it has reps. There is no per-set state: the
+ * done / partial / not-done states live on the whole workout, the way his
+ * plan app records it.
  */
 import type {
   WorkoutExercise,
   WorkoutSession,
   WorkoutSessionStatus,
   WorkoutSet,
-  WorkoutSetStatus,
   WorkoutTemplate,
 } from "../types/workout";
 import { generateId } from "./id";
-
-export const SET_STATUS_OPTIONS: { id: WorkoutSetStatus; label: string }[] = [
-  { id: "done", label: "בוצע במלואו" },
-  { id: "partial", label: "בוצע חלקית" },
-  { id: "missed", label: "לא בוצע" },
-];
 
 export const SESSION_STATUS_OPTIONS: { id: WorkoutSessionStatus; label: string }[] = [
   { id: "not_done", label: "לא בוצע" },
@@ -28,7 +25,12 @@ export const SESSION_STATUS_OPTIONS: { id: WorkoutSessionStatus; label: string }
 export const WEEKDAY_LABELS = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];
 
 export function createSet(): WorkoutSet {
-  return { id: generateId("wset_"), weightKg: null, reps: null, status: null };
+  return { id: generateId("wset_"), weightKg: null, reps: null };
+}
+
+/** A set counts as performed once it has reps. Bodyweight sets keep weight 0. */
+export function isSetPerformed(set: WorkoutSet): boolean {
+  return typeof set.reps === "number" && set.reps > 0;
 }
 
 function plannedRepsList(reps: number | "max", sets: number): (number | "max")[] {
@@ -58,7 +60,6 @@ export function buildSessionFromTemplate(
           id: generateId("wset_"),
           weightKg: before && typeof before.weightKg === "number" ? before.weightKg : null,
           reps: before && typeof before.reps === "number" ? before.reps : null,
-          status: null as WorkoutSetStatus | null,
         };
       });
       return {
@@ -89,16 +90,11 @@ export function buildCustomExercise(name: string, sets: number, restSec: number)
   };
 }
 
-/** A set counts as performed unless it was marked as not done. */
-function isPerformed(set: WorkoutSet): boolean {
-  return set.status !== "missed";
-}
-
 export function exerciseBest(exercise: WorkoutExercise): { maxWeight: number; maxReps: number } {
   let maxWeight = 0;
   let maxReps = 0;
   for (const set of exercise.sets) {
-    if (!isPerformed(set)) continue;
+    if (!isSetPerformed(set)) continue;
     if (typeof set.weightKg === "number" && set.weightKg > maxWeight) maxWeight = set.weightKg;
     if (typeof set.reps === "number" && set.reps > maxReps) maxReps = set.reps;
   }
@@ -107,53 +103,43 @@ export function exerciseBest(exercise: WorkoutExercise): { maxWeight: number; ma
 
 export interface SetCounts {
   total: number;
-  done: number;
-  partial: number;
-  missed: number;
-  unmarked: number;
+  performed: number;
 }
 
 export function setCounts(exercise: WorkoutExercise): SetCounts {
-  const counts: SetCounts = { total: exercise.sets.length, done: 0, partial: 0, missed: 0, unmarked: 0 };
-  for (const set of exercise.sets) {
-    if (set.status === "done") counts.done += 1;
-    else if (set.status === "partial") counts.partial += 1;
-    else if (set.status === "missed") counts.missed += 1;
-    else counts.unmarked += 1;
-  }
-  return counts;
+  return {
+    total: exercise.sets.length,
+    performed: exercise.sets.filter(isSetPerformed).length,
+  };
 }
 
 export function sessionSetTotals(session: WorkoutSession): SetCounts {
   return session.exercises.reduce<SetCounts>(
     (acc, exercise) => {
-      const c = setCounts(exercise);
-      acc.total += c.total;
-      acc.done += c.done;
-      acc.partial += c.partial;
-      acc.missed += c.missed;
-      acc.unmarked += c.unmarked;
+      const counts = setCounts(exercise);
+      acc.total += counts.total;
+      acc.performed += counts.performed;
       return acc;
     },
-    { total: 0, done: 0, partial: 0, missed: 0, unmarked: 0 }
+    { total: 0, performed: 0 }
   );
+}
+
+/** The first set of this exercise that still has no numbers, if any. */
+export function nextOpenSet(exercise: WorkoutExercise): WorkoutSet | null {
+  return exercise.sets.find((set) => !isSetPerformed(set)) ?? null;
 }
 
 /** Did anything in this session actually happen? */
 export function isSessionTrained(session: WorkoutSession): boolean {
-  return session.exercises.some((exercise) =>
-    exercise.sets.some((set) => set.status === "done" || set.status === "partial")
-  );
+  return sessionSetTotals(session).performed > 0;
 }
 
-/** A session with no marked set and no numbers is a leftover shell. */
+/** A session with no numbers at all is a leftover shell. */
 export function isSessionEmpty(session: WorkoutSession): boolean {
   return !session.exercises.some((exercise) =>
     exercise.sets.some(
-      (set) =>
-        set.status !== null ||
-        (typeof set.weightKg === "number" && set.weightKg > 0) ||
-        (typeof set.reps === "number" && set.reps > 0)
+      (set) => isSetPerformed(set) || (typeof set.weightKg === "number" && set.weightKg > 0)
     )
   );
 }
@@ -217,15 +203,23 @@ export function formatComparison(comparison: WorkoutComparison): string {
   return `עלית מ-${formatNumber(comparison.from)} ל-${formatNumber(comparison.to)} ${unit} לעומת האימון הקודם (${formatShortDate(comparison.date)})`;
 }
 
+/** "3 סטים · 10 חזרות" */
 export function setsLabel(exercise: WorkoutExercise): string {
-  const sets = exercise.sets.length;
-  const targets = Array.from(new Set(exercise.plannedReps.map((r) => (r === "max" ? "מקסימום" : String(r)))));
-  const reps = targets.length === 1 ? targets[0] : exercise.plannedReps.map((r) => (r === "max" ? "מקס׳" : String(r))).join("/");
-  return `${sets} סטים × ${reps}`;
+  const targets = Array.from(
+    new Set(exercise.plannedReps.map((reps) => (reps === "max" ? "מקסימום" : String(reps))))
+  );
+  const reps = targets.length === 1 ? targets[0] : targets.join("/");
+  return `${exercise.sets.length} סטים · ${reps} חזרות`;
 }
 
+/** "60 שנ׳ מנוחה" */
 export function restLabel(exercise: WorkoutExercise): string {
-  return exercise.restSec > 0 ? `מנוחה ${exercise.restSec} שנ׳` : "ללא מנוחה מוגדרת";
+  return exercise.restSec > 0 ? `${exercise.restSec} שנ׳ מנוחה` : "בלי מנוחה";
+}
+
+/** Collapsed row line: sets, reps and rest, the way his plan app shows it. */
+export function exerciseMeta(exercise: WorkoutExercise): string {
+  return `${setsLabel(exercise)} · ${restLabel(exercise)}`;
 }
 
 /** Sunday → Saturday of the week that contains `dateStr`. */
@@ -253,19 +247,25 @@ export function formatDayAndDate(dateStr: string): string {
   return `${weekday} ${formatShortDate(dateStr)}`;
 }
 
-export function prefillNote(exercise: WorkoutExercise): string {
+/** The one line under the title: day, date and workout name. */
+export function sessionHeading(dateStr: string, workoutName?: string | null): string {
+  const head = formatDayAndDate(dateStr);
+  return workoutName ? `${head} · ${workoutName}` : head;
+}
+
+export function prefillNote(exercise: WorkoutExercise): string | null {
   if (exercise.prefilledFrom) {
-    return `מולא מראש מהאימון הקודם (${formatDayAndDate(exercise.prefilledFrom)}). אפשר לשנות כל שדה.`;
+    return `מולא מהאימון הקודם (${formatDayAndDate(exercise.prefilledFrom)})`;
   }
-  return "הסטים והחזרות מולאו לפי התוכנית. מזינים משקל פעם אחת, ובאימון הבא הוא יופיע כאן מראש.";
+  return null;
 }
 
 /** Status shown on the workout card: his own pick, or derived from the sets. */
 export function sessionStatus(session: WorkoutSession): WorkoutSessionStatus {
   if (session.statusManual) return session.status;
   const counts = sessionSetTotals(session);
-  if (counts.done + counts.partial === 0) return "not_done";
-  return counts.done === counts.total ? "full" : "partial";
+  if (counts.performed === 0) return "not_done";
+  return counts.performed === counts.total ? "full" : "partial";
 }
 
 export interface WeekTotals {
@@ -282,13 +282,12 @@ export function weekTotals(sessions: WorkoutSession[], dates: string[]): WeekTot
   const trained = new Set<string>();
   for (const session of sessions) {
     if (!inWeek.has(session.date)) continue;
+    if (sessionStatus(session) !== "not_done") trained.add(session.date);
     for (const exercise of session.exercises) {
       for (const set of exercise.sets) {
-        if (set.status === "done" || set.status === "partial") {
-          sets += 1;
-          trained.add(session.date);
-          if (set.failed) failures += 1;
-        }
+        if (!isSetPerformed(set)) continue;
+        sets += 1;
+        if (set.failed) failures += 1;
       }
     }
   }
