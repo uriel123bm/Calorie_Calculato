@@ -42,6 +42,7 @@ ALLOWED_KEYS: set[str] = {
     "vitamins_config",  # list of VitaminConfig objects
     "vitamins_log",     # list of VitaminLog objects (per-day taken status)
     "personal_plan",    # TDEE questionnaire answers + calculated result
+    "workout_log",      # workout sessions: exercises, sets, weight/reps/status
 }
 
 # Hard cap per blob to keep DB rows small (50 KB is plenty for years of usage).
@@ -310,6 +311,101 @@ def _coerce_workouts(value: Any) -> dict[str, Any] | None:
     }
 
 
+def _optional_nonneg_number(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    number = float(value)
+    if not math.isfinite(number) or number < 0:
+        return None
+    return number
+
+
+MAX_WORKOUT_SESSIONS = 1000
+MAX_WORKOUT_EXERCISES = 60
+MAX_WORKOUT_SETS = 30
+WORKOUT_SET_STATUSES = {"done", "partial", "missed"}
+
+
+def _coerce_workout_log(value: Any) -> dict[str, Any] | None:
+    if not isinstance(value, dict):
+        return None
+    sessions = value.get("sessions")
+    if not isinstance(sessions, list):
+        return None
+    clean_sessions: list[dict[str, Any]] = []
+    for item in sessions[:MAX_WORKOUT_SESSIONS]:
+        if not isinstance(item, dict):
+            continue
+        session_id = item.get("id")
+        session_date = item.get("date")
+        if not isinstance(session_id, str) or not session_id.strip():
+            continue
+        if not isinstance(session_date, str) or not session_date.strip():
+            continue
+        clean_exercises: list[dict[str, Any]] = []
+        raw_exercises = item.get("exercises")
+        if isinstance(raw_exercises, list):
+            for exercise in raw_exercises[:MAX_WORKOUT_EXERCISES]:
+                if not isinstance(exercise, dict):
+                    continue
+                name = exercise.get("name")
+                if not isinstance(name, str) or not name.strip():
+                    continue
+                clean_sets: list[dict[str, Any]] = []
+                raw_sets = exercise.get("sets")
+                if isinstance(raw_sets, list):
+                    for raw_set in raw_sets[:MAX_WORKOUT_SETS]:
+                        if not isinstance(raw_set, dict):
+                            continue
+                        status = raw_set.get("status")
+                        cleaned_set: dict[str, Any] = {
+                            "id": str(raw_set.get("id") or ""),
+                            "weightKg": _optional_nonneg_number(raw_set.get("weightKg")),
+                            "reps": _optional_nonneg_int(raw_set.get("reps")),
+                            "status": status if status in WORKOUT_SET_STATUSES else None,
+                        }
+                        if raw_set.get("failed"):
+                            cleaned_set["failed"] = True
+                        clean_sets.append(cleaned_set)
+                planned = exercise.get("plannedReps")
+                planned_reps: list[Any] = []
+                if isinstance(planned, list):
+                    for target in planned[:MAX_WORKOUT_SETS]:
+                        if target == "max":
+                            planned_reps.append("max")
+                        else:
+                            number = _optional_nonneg_int(target)
+                            if number is not None:
+                                planned_reps.append(number)
+                note = exercise.get("note")
+                source = exercise.get("source")
+                clean_exercises.append(
+                    {
+                        "id": str(exercise.get("id") or ""),
+                        "name": name.strip(),
+                        "note": note.strip() if isinstance(note, str) and note.strip() else None,
+                        "restSec": max(0, int(_coerce_number(exercise.get("restSec"), 0))),
+                        "plannedReps": planned_reps,
+                        "sets": clean_sets,
+                        "source": source if source in ("template", "custom") else "custom",
+                    }
+                )
+        finished_at = _optional_nonneg_int(item.get("finishedAt"))
+        clean_sessions.append(
+            {
+                "id": session_id,
+                "date": session_date,
+                "templateId": str(item.get("templateId") or ""),
+                "name": str(item.get("name") or "אימון").strip() or "אימון",
+                "startedAt": int(_coerce_number(item.get("startedAt"), 0)),
+                "updatedAt": int(_coerce_number(item.get("updatedAt"), 0)),
+                **({"finishedAt": finished_at} if finished_at is not None else {}),
+                "exercises": clean_exercises,
+            }
+        )
+    return {"version": 1, "sessions": clean_sessions}
+
+
 def _coerce_personal_plan(value: Any) -> dict[str, Any] | None:
     if not isinstance(value, dict):
         return None
@@ -333,6 +429,7 @@ class SyncBuckets(BaseModel):
     vitamins_config: Any | None = None
     vitamins_log:   Any | None = None
     personal_plan:  Any | None = None
+    workout_log:    Any | None = None
 
     @field_validator("tracker", mode="before")
     @classmethod
@@ -379,6 +476,11 @@ class SyncBuckets(BaseModel):
     def _validate_personal_plan(cls, value: Any) -> Any:
         return _coerce_personal_plan(value)
 
+    @field_validator("workout_log", mode="before")
+    @classmethod
+    def _validate_workout_log(cls, value: Any) -> Any:
+        return _coerce_workout_log(value)
+
 
 class SyncResponse(BaseModel):
     tracker:        Any | None = None
@@ -393,6 +495,7 @@ class SyncResponse(BaseModel):
     vitamins_config: Any | None = None
     vitamins_log:   Any | None = None
     personal_plan:  Any | None = None
+    workout_log:    Any | None = None
     updated_at:     datetime | None = None
 
 
@@ -434,6 +537,7 @@ def get_sync(
         vitamins_config=_get("vitamins_config"),
         vitamins_log=_get("vitamins_log"),
         personal_plan=_get("personal_plan"),
+        workout_log=_get("workout_log"),
         updated_at=latest,
     )
 

@@ -26,6 +26,8 @@ interface Props {
   initialDate?: string;
   /** קריאה לאחר שה-initialDate נצרך, כדי לאפס אותו ב-App */
   onInitialDateConsumed?: () => void;
+  /** חזרה למסך הראשי — היומן נפתח מכרטיס בבית ולא מהניווט התחתון */
+  onBack?: () => void;
 }
 
 function formatTime(ts: number): string {
@@ -252,6 +254,7 @@ export function JournalPage({
   personalProducts = [],
   initialDate,
   onInitialDateConsumed,
+  onBack,
 }: Props) {
   const [viewMonth, setViewMonth] = useState(() => {
     const t = new Date();
@@ -388,6 +391,17 @@ export function JournalPage({
   return (
     <div className="page-container">
       <div className="page-hero">
+        {onBack && (
+          <button
+            type="button"
+            className="ghost journal-back-btn"
+            onClick={onBack}
+            aria-label="חזרה לראשי"
+            title="חזרה לראשי"
+          >
+            <span className="material-symbols-outlined">arrow_forward</span>
+          </button>
+        )}
         <span className="material-symbols-outlined page-hero-icon">menu_book</span>
         <div>
           <h2 className="page-title">יומן ארוחות</h2>

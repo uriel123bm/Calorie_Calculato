@@ -18,6 +18,7 @@ import {
   mergeRecipeBlobs,
   mergeWorkoutBlobs,
   mergePersonalPlanBlobs,
+  mergeWorkoutLogBlobs,
 } from "../utils/syncMerge";
 import { client } from "./api";
 
@@ -34,7 +35,8 @@ export type SyncKey =
   | "water"
   | "vitamins_config"
   | "vitamins_log"
-  | "personal_plan";
+  | "personal_plan"
+  | "workout_log";
 
 const TRACKER_KEY  = (uid: string) => `user_${uid}:dailyTracker:v1`;
 const HISTORY_KEY  = (uid: string) => `user_${uid}:dailyHistory:v1`;
@@ -48,6 +50,7 @@ const WATER_KEY          = (uid: string) => `user_${uid}:water:v1`;
 const VITAMINS_CONFIG_KEY = (uid: string) => `user_${uid}:vitamins_config:v1`;
 const VITAMINS_LOG_KEY    = (uid: string) => `user_${uid}:vitamins_log:v1`;
 const PERSONAL_PLAN_KEY   = (uid: string) => `user_${uid}:personal_plan:v1`;
+const WORKOUT_LOG_KEY     = (uid: string) => `user_${uid}:workout_log:v1`;
 
 function localKey(uid: string, key: SyncKey): string {
   switch (key) {
@@ -63,6 +66,7 @@ function localKey(uid: string, key: SyncKey): string {
     case "vitamins_config": return VITAMINS_CONFIG_KEY(uid);
     case "vitamins_log":    return VITAMINS_LOG_KEY(uid);
     case "personal_plan":   return PERSONAL_PLAN_KEY(uid);
+    case "workout_log":     return WORKOUT_LOG_KEY(uid);
   }
 }
 
@@ -110,6 +114,7 @@ interface SyncResponse {
   vitamins_config: unknown | null;
   vitamins_log:    unknown | null;
   personal_plan:   unknown | null;
+  workout_log:     unknown | null;
   updated_at:      string | null;
 }
 
@@ -207,6 +212,9 @@ export function pullSync(uid: string): Promise<void> {
       );
       if (mergedPlan) writeLocal(uid, "personal_plan", mergedPlan);
 
+      const mergedWorkoutLog = mergeWorkoutLogBlobs(readLocal(uid, "workout_log"), data.workout_log);
+      if (mergedWorkoutLog.sessions.length > 0) writeLocal(uid, "workout_log", mergedWorkoutLog);
+
       notifyRefreshed(uid);
     } catch {
       // 401, network — keep working offline; next visibility or edit retries.
@@ -237,6 +245,7 @@ function readAllBuckets(uid: string): Record<SyncKey, unknown | null> {
     vitamins_config: readLocal(uid, "vitamins_config"),
     vitamins_log:    readLocal(uid, "vitamins_log"),
     personal_plan:   readLocal(uid, "personal_plan"),
+    workout_log:     readLocal(uid, "workout_log"),
   };
 }
 

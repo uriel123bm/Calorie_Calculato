@@ -41,6 +41,8 @@ interface Props {
   macroTargets?: MacroTargets;
   /** עדכון יעדי מאקרו מתוך ממשק הבנטו */
   onMacroTargetsChange?: (targets: MacroTargets) => void;
+  /** פתיחת היומן — הכרטיס הראשי, אחרי שהיומן ירד מהניווט התחתון */
+  onOpenJournal?: () => void;
 }
 
 const WATER_GOAL_OPTIONS = [1.5, 2, 2.5, 3, 3.5, 4];
@@ -201,6 +203,7 @@ export function DailyTracker({
   afterWater,
   macroTargets,
   onMacroTargetsChange,
+  onOpenJournal,
 }: Props) {
   const dayExportRef = useRef<HTMLDivElement>(null);
   const [exportFlash, setExportFlash] = useState<string | null>(null);
@@ -592,6 +595,26 @@ export function DailyTracker({
           )}
         </div>
       </div>
+
+      {/* ── היומן — כרטיס במסך הראשי ── */}
+      {onOpenJournal && (
+        <button type="button" className="journal-card" onClick={onOpenJournal}>
+          <span className="journal-card-icon material-symbols-outlined">menu_book</span>
+          <span className="journal-card-body">
+            <span className="journal-card-title">היומן</span>
+            <span className="journal-card-sub">
+              {state.entries.length > 0
+                ? `${state.entries.length} ארוחות היום · ${Math.round(totals.calories)} קל׳`
+                : "אין ארוחות רשומות היום"}
+              {" · "}
+              פירוט יומי ולוח שנה
+            </span>
+          </span>
+          <span className="journal-card-chevron material-symbols-outlined" aria-hidden="true">
+            chevron_left
+          </span>
+        </button>
+      )}
 
       {/* ── שתייה (שורה קומפקטית) ── */}
       {water && <WaterCompactRow water={water} />}

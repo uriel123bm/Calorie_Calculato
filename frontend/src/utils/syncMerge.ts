@@ -12,6 +12,7 @@ import type {
   WeightLogEntry,
 } from "../types";
 import type { PersonalPlanRecord } from "../types/personalPlan";
+import type { WorkoutLogState, WorkoutSession } from "../types/workout";
 import { todayStr } from "./date";
 import { generateId } from "./id";
 
@@ -390,4 +391,33 @@ export function mergePersonalPlanBlobs(
     return L.completedAt >= R.completedAt ? L : R;
   }
   return null;
+}
+
+/**
+ * Workout sessions merge by id; when the same session exists on both sides the
+ * most recently edited copy wins. Nothing is deleted by a pull.
+ */
+export function mergeWorkoutLogBlobs(localRaw: unknown, remoteRaw: unknown): WorkoutLogState {
+  const parse = (raw: unknown): WorkoutSession[] => {
+    if (!raw || typeof raw !== "object") return [];
+    const sessions = (raw as { sessions?: unknown }).sessions;
+    if (!Array.isArray(sessions)) return [];
+    return sessions.filter(
+      (session): session is WorkoutSession =>
+        Boolean(session) &&
+        typeof (session as WorkoutSession).id === "string" &&
+        typeof (session as WorkoutSession).date === "string"
+    );
+  };
+  const map = new Map<string, WorkoutSession>();
+  for (const session of [...parse(localRaw), ...parse(remoteRaw)]) {
+    const current = map.get(session.id);
+    if (!current || (session.updatedAt ?? 0) >= (current.updatedAt ?? 0)) {
+      map.set(session.id, session);
+    }
+  }
+  return {
+    version: 1,
+    sessions: Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date)),
+  };
 }

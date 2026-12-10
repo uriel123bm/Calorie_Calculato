@@ -9,6 +9,7 @@ import { MyProductsSection } from "./components/MyProductsSection";
 import { MyRecipesSection } from "./components/MyRecipesSection";
 import { PdfExportButton } from "./components/PdfExportButton";
 import { ProgressPage } from "./components/ProgressPage";
+import { WorkoutPage } from "./components/WorkoutPage";
 import { VitaminsSection } from "./components/VitaminsSection";
 import { RecipeNameInput } from "./components/RecipeNameInput";
 import { RecipeSummary } from "./components/RecipeSummary";
@@ -45,12 +46,12 @@ import { ActivateCoachModal } from "./components/coach/ActivateCoachModal";
 import { QuickAddFab } from "./components/QuickAddSheet";
 import { CoachProvider, useCoach } from "./hooks/useCoach";
 
-type TabId = "home" | "journal" | "progress" | "library" | "coach";
+type TabId = "home" | "workouts" | "journal" | "progress" | "library" | "coach";
 type LibraryTabId = "products" | "meals" | "recipe";
 
 const TABS: { id: TabId; icon: string; label: string }[] = [
   { id: "home",     icon: "home",               label: "ראשי"    },
-  { id: "journal",  icon: "menu_book",          label: "יומן"    },
+  { id: "workouts", icon: "fitness_center",     label: "אימונים" },
   { id: "progress", icon: "show_chart",         label: "התקדמות" },
   { id: "library",  icon: "local_library",      label: "ספרייה"  },
   { id: "coach",    icon: "supervisor_account", label: "מאמן"    },
@@ -737,7 +738,13 @@ function AppShell({
             afterWater={<VitaminsSection hook={vitamins} />}
             macroTargets={settings.macroTargets}
             onMacroTargetsChange={(targets) => patchSettings({ macroTargets: targets })}
+            onOpenJournal={() => setActiveTab("journal")}
           />
+        )}
+
+        {/* ── WORKOUTS (אימונים) ── */}
+        {activeTab === "workouts" && (
+          <WorkoutPage userId={userId} todayDate={daily.state.date} />
         )}
 
         {/* ── LIBRARY (מוצרים + ארוחות + מתכון בעמוד אחד) ── */}
@@ -966,6 +973,7 @@ function AppShell({
             }}
             initialDate={journalInitialDate ?? undefined}
             onInitialDateConsumed={() => setJournalInitialDate(null)}
+            onBack={() => setActiveTab("home")}
           />
         )}
 
@@ -1075,7 +1083,7 @@ function AppShell({
       />
 
       {/* כפתור הוספה קבוע — פותח גיליון הוספה מכל מסך (חוץ ממסך המאמן) */}
-      {activeTab !== "coach" && (
+      {activeTab !== "coach" && activeTab !== "workouts" && (
         <QuickAddFab
           onAdd={addEntryWithToast}
           personalProducts={userProducts.products}
