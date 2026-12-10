@@ -7277,7 +7277,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 /* ── כפתור הוספה צף (extended FAB: אייקון + תווית) ── */
 .quick-add-fab {
   position: fixed;
-  bottom: calc(var(--nav-h) + 14px);
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 20px);
   inset-inline-end: 16px;
   z-index: 55;
   display: inline-flex;
@@ -7337,7 +7337,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 
 /* שומרים מקום בתחתית העמוד כדי שהכפתור לא יכסה תוכן */
 .app-pages .page-container {
-  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 88px) !important;
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 104px) !important;
 }
 
 /* ── גיליון הוספה תחתון ── */
@@ -8586,7 +8586,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
    ═══════════════════════════════════════════════════════════ */
 
 .wt-page {
-  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 110px);
+  padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 116px) !important;
 }
 
 .wt-head {
@@ -8956,19 +8956,18 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 
 .wt-bar {
   position: fixed;
-  inset-inline: 12px;
-  bottom: calc(var(--nav-h) + 10px);
-  z-index: 60;
+  inset-inline: 0;
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 8px);
+  z-index: 45;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  max-width: 676px;
-  margin: 0 auto;
-  padding: 8px 10px 8px 16px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-card);
-  box-shadow: 0 6px 24px rgba(29, 41, 37, 0.14);
+  gap: 12px;
+  padding: 10px 16px;
+  background: #ffffff;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: 0 -4px 14px rgba(29, 41, 37, 0.07);
 }
 
 .wt-bar-count {
@@ -8979,8 +8978,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 }
 
 .wt-bar-btn {
-  flex: 1;
-  max-width: 220px;
+  flex: 0 1 220px;
+  min-width: 150px;
   min-height: 48px;
   padding: 0 18px;
   border: 0;
@@ -9027,5 +9026,5 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 @media (max-width: 400px) {
   .wt-day { min-height: 60px; }
   .wt-fail { min-width: 56px; }
-  .wt-bar { inset-inline: 8px; }
+  .wt-bar { padding: 10px 12px; }
 }
