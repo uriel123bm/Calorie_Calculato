@@ -49,8 +49,10 @@ export function AuthPage() {
   const [showPw,   setShowPw]   = useState(false);
   const [isCoach,  setIsCoach]  = useState(false);
 
+  // Keep the email when toggling modes so the switch feels like one
+  // continuous form (like the reference animation), not a fresh screen.
   const clearForm = () => {
-    setEmail(""); setUsername(""); setPassword(""); setConfirm(""); setError(""); setIsCoach(false);
+    setUsername(""); setPassword(""); setConfirm(""); setError(""); setIsCoach(false);
   };
 
   const switchMode = (next: Mode) => {
@@ -103,15 +105,18 @@ export function AuthPage() {
       <div className="auth-orb auth-orb-1" />
       <div className="auth-orb auth-orb-2" />
 
-      <div className="auth-card">
+      <div className="auth-card" data-mode={mode}>
         {/* Logo */}
         <div className="auth-logo">
           <span className="material-symbols-outlined auth-logo-icon">nutrition</span>
           <h1 className="auth-logo-title">מחשבון קלוריות</h1>
+          <p className="auth-subtitle" key={mode}>
+            {mode === "login" ? "ברוך שובך, ממשיכים מאיפה שעצרת" : "חשבון חדש תוך פחות מדקה"}
+          </p>
         </div>
 
         {/* Tabs */}
-        <div className="auth-tabs">
+        <div className="auth-tabs" data-mode={mode}>
           <button
             type="button"
             className={mode === "login" ? "active" : ""}
@@ -148,8 +153,9 @@ export function AuthPage() {
             />
           </div>
 
-          {/* Username (register only) */}
-          {mode === "register" && (
+          {/* Username (register only) — collapses smoothly instead of popping in */}
+          <div className={`auth-collapse${mode === "register" ? " open" : ""}`} aria-hidden={mode !== "register"}>
+           <div className="auth-collapse-inner">
             <div className="auth-field">
               <label htmlFor="auth-username">
                 <span className="material-symbols-outlined">person</span>
@@ -162,11 +168,13 @@ export function AuthPage() {
                 placeholder="לדוגמה: user"
                 value={username}
                 onChange={(e) => { setUsername(e.target.value); setError(""); }}
-                required
+                required={mode === "register"}
+                tabIndex={mode === "register" ? 0 : -1}
                 disabled={loading}
               />
             </div>
-          )}
+           </div>
+          </div>
 
           {/* Password */}
           <div className="auth-field">
@@ -201,7 +209,8 @@ export function AuthPage() {
           </div>
 
           {/* Confirm password (register only) */}
-          {mode === "register" && (
+          <div className={`auth-collapse${mode === "register" ? " open" : ""}`} aria-hidden={mode !== "register"}>
+           <div className="auth-collapse-inner">
             <div className="auth-field">
               <label htmlFor="auth-confirm">
                 <span className="material-symbols-outlined">lock_reset</span>
@@ -215,20 +224,23 @@ export function AuthPage() {
                 dir="ltr"
                 value={confirm}
                 onChange={(e) => { setConfirm(e.target.value); setError(""); }}
-                required
+                required={mode === "register"}
+                tabIndex={mode === "register" ? 0 : -1}
                 disabled={loading}
               />
             </div>
-          )}
+           </div>
+          </div>
 
           {/* Coach registration toggle */}
-          {mode === "register" && (
+          <div className={`auth-collapse${mode === "register" ? " open" : ""}`} aria-hidden={mode !== "register"}>
+           <div className="auth-collapse-inner">
             <div
               className={`auth-coach-toggle${isCoach ? " active" : ""}`}
               onClick={() => setIsCoach((v) => !v)}
               role="checkbox"
               aria-checked={isCoach}
-              tabIndex={0}
+              tabIndex={mode === "register" ? 0 : -1}
               onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") setIsCoach((v) => !v); }}
             >
               <div className="auth-coach-toggle__icon">
@@ -246,7 +258,8 @@ export function AuthPage() {
                 </span>
               </div>
             </div>
-          )}
+           </div>
+          </div>
 
           {/* Error message */}
           {error && (
@@ -264,11 +277,9 @@ export function AuthPage() {
           >
             {loading
               ? <span className="auth-spinner" />
-              : mode === "login"
-                ? "התחבר"
-                : isCoach
-                  ? "הירשם כמאמן"
-                  : "הירשם"}
+              : <span className="auth-submit-label" key={`${mode}-${isCoach}`}>
+                  {mode === "login" ? "התחבר" : isCoach ? "הירשם כמאמן" : "הירשם"}
+                </span>}
           </button>
         </form>
 

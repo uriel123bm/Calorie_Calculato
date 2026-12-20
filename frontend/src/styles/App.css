@@ -9207,3 +9207,83 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   font-weight: 600;
   color: var(--error);
 }
+
+/* =========================================================
+   AUTH PAGE — smooth login/register mode switch
+   Shared fields stay put; register-only fields expand in
+   place and the tab indicator slides, instead of the whole
+   form jumping to a new layout.
+   ========================================================= */
+.auth-card {
+  animation: slide-up-fade 480ms var(--ease-spring) both;
+  transition: box-shadow var(--duration-slow) var(--ease-smooth);
+}
+.auth-orb-1 { animation: auth-orb-drift 9s ease-in-out infinite alternate; }
+.auth-orb-2 { animation: auth-orb-drift 11s ease-in-out infinite alternate-reverse; }
+@keyframes auth-orb-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(-26px, 20px) scale(1.08); }
+}
+
+.auth-subtitle {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--on-surface-var);
+  animation: slide-up-fade 380ms var(--ease-spring) both;
+}
+
+/* Sliding tab indicator (RTL: login is the right half) */
+.auth-tabs { position: relative; }
+.auth-tabs::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  inset-inline-start: 4px;
+  width: calc((100% - 12px) / 2);
+  height: calc(100% - 8px);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(22,125,104,.12);
+  transition: transform 420ms var(--ease-spring);
+}
+.auth-tabs[data-mode="register"]::before {
+  transform: translateX(calc(-100% - 4px));
+}
+.auth-tabs button { position: relative; z-index: 1; }
+.auth-tabs button.active { background: transparent; box-shadow: none; }
+
+/* Register-only blocks expand/collapse in place.
+   The negative margin cancels the form gap while closed so
+   the login form keeps its original spacing. */
+.auth-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: -14px;
+  pointer-events: none;
+  transition:
+    grid-template-rows 460ms var(--ease-spring),
+    opacity 300ms var(--ease-smooth),
+    margin-top 460ms var(--ease-spring);
+}
+.auth-collapse.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 0;
+  pointer-events: auto;
+}
+.auth-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+  transform: translateY(-8px);
+  transition: transform 460ms var(--ease-spring);
+}
+.auth-collapse.open .auth-collapse-inner { transform: translateY(0); }
+/* Stagger: confirm-password and coach toggle follow the username field */
+.auth-form .auth-collapse.open:nth-child(4) .auth-collapse-inner { transition-delay: 60ms; }
+.auth-form .auth-collapse.open:nth-child(5) .auth-collapse-inner { transition-delay: 120ms; }
+
+.auth-submit-label {
+  display: inline-block;
+  animation: slide-up-fade 320ms var(--ease-spring) both;
+}
