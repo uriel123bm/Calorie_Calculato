@@ -143,16 +143,27 @@ async def estimate(ingredient_name: str) -> AIEstimate:
 
     client = AsyncOpenAI(api_key=settings.openai_api_key)
 
+    # GPT-6 Luna defaults to medium reasoning. This is a small extraction task
+    # with a strict latency budget; explicitly disable reasoning and omit the
+    # legacy sampling parameter. extra_body works even with older supported SDKs.
+    model = settings.openai_model
+    is_luna = model == "gpt-6-luna" or model.startswith("gpt-6-luna-")
+    model_options = (
+        {"extra_body": {"reasoning_effort": "none", "max_completion_tokens": 300}}
+        if is_luna
+        else {"temperature": 0.1}
+    )
+
     try:
         response = await asyncio.wait_for(
             client.chat.completions.create(
-                model=settings.openai_model,
+                model=model,
                 messages=[
                     {"role": "system", "content": _PROMPT_SYSTEM},
                     {"role": "user", "content": _build_user_prompt(ingredient_name)},
                 ],
                 response_format={"type": "json_object"},
-                temperature=0.1,
+                **model_options,
             ),
             timeout=15.0,
         )
@@ -161,7 +172,11 @@ async def estimate(ingredient_name: str) -> AIEstimate:
         return _zero_estimate(ingredient_name)
 
     try:
-        content = response.choices[0].message.content or "{}"
+        choice = response.choices[0]
+        if getattr(choice, "finish_reason", None) in {"length", "content_filter"}:
+            logger.warning("AI nutrition response was incomplete or filtered.")
+            return _zero_estimate(ingredient_name)
+        content = choice.message.content or "{}"
         nutrition = _parse_response(content)
     except (ValueError, KeyError, IndexError, AttributeError) as exc:
         logger.warning("AI response parse failed: %s", exc)
