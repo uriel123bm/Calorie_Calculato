@@ -9,6 +9,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 
+DEFAULT_OPENAI_MODEL = "gpt-6-luna"
+
 _BACKEND_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(_BACKEND_ROOT / ".env")
 
@@ -70,7 +72,7 @@ def get_settings() -> Settings:
     default_access_minutes = "43200" if is_production else "120"
     return Settings(
         openai_api_key=os.getenv("OPENAI_API_KEY", "").strip(),
-        openai_model=os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini",
+        openai_model=os.getenv("OPENAI_MODEL", DEFAULT_OPENAI_MODEL).strip() or DEFAULT_OPENAI_MODEL,
         cors_origins=_parse_origins(
             os.getenv(
                 "CORS_ORIGINS",

@@ -36,11 +36,24 @@ Resolution order in `backend/app/services/nutrition_lookup.py`:
 1. **Local Hebrew dataset** (`backend/app/data/hebrew_ingredients.json`,
    ~200 common Israeli kitchen ingredients plus ~300 Israeli packaged products imported from Open Food Facts) — confidence 0.85–0.95.
 2. **Open Food Facts** public search API — confidence 0.7.
-3. **AI fallback** via OpenAI (`gpt-4o-mini`, JSON mode) — confidence 0.5.
+3. **AI fallback** via OpenAI (default `gpt-6-luna`, JSON mode; configurable with `OPENAI_MODEL`) — confidence 0.5.
 
 If `OPENAI_API_KEY` is missing the AI tier returns zeros with confidence 0
 (it never crashes), so the app stays usable even without a key as long as
 the ingredient is found in steps 1 or 2.
+
+**AI model migration:** An explicit deployment-level `OPENAI_MODEL` overrides
+the default. For a migration, first configure `OPENAI_MODEL=gpt-6-luna` and a
+separate test API key in the isolated Preview environment (never copy Production
+secrets or connect Preview to the Production database). Run a small set of
+Hebrew ingredient requests, including both-catalog misses, and verify plausible
+per-100-gram JSON, confirmation before adding uncertain estimates, and latency
+under the existing 15-second provider timeout. Verify local and Open Food Facts
+hits still bypass AI. The mocked backend tests exercise request serialization
+and fallback behavior without calling a paid provider. Only update Production's
+model configuration and deploy the reviewed commit after the Preview checks
+have passed. An explicit legacy override is intentionally preserved until that
+decision.
 
 Results pass through sanity checks (`services/nutrition_sanity.py`) and
 per-product analytics (`services/product_analytics.py`).
