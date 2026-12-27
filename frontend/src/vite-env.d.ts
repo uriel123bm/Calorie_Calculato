@@ -10,6 +10,8 @@ interface ImportMetaEnv {
   readonly VITE_POSTHOG_KEY?: string;
   /** PostHog API host, e.g. https://eu.i.posthog.com or self-hosted URL */
   readonly VITE_POSTHOG_HOST?: string;
+  /** WhatsApp bot number in international format, e.g. 972501234567 (optional) */
+  readonly VITE_WHATSAPP_NUMBER?: string;
 }
 
 interface ImportMeta {

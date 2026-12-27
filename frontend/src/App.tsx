@@ -24,6 +24,7 @@ import { useVitamins } from "./hooks/useVitamins";
 import { usePushNotifications } from "./hooks/usePushNotifications";
 import { ReminderTimesSheet } from "./components/ReminderTimesSheet";
 import { BackupSheet } from "./components/BackupSheet";
+import { WhatsAppLinkSheet } from "./components/WhatsAppLinkSheet";
 import { applyTheme } from "./hooks/useDarkMode";
 import { useWaterTracker } from "./hooks/useWaterTracker";
 import { useUserSettings } from "./hooks/useUserSettings";
@@ -129,6 +130,7 @@ function AppShell({
   const [dontShowOnboardingAgain, setDontShowOnboardingAgain] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [backupOpen, setBackupOpen] = useState(false);
+  const [whatsappOpen, setWhatsappOpen] = useState(false);
   const [reminderSheetOpen, setReminderSheetOpen] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
   const [planWizardOpen, setPlanWizardOpen] = useState(false);
@@ -577,6 +579,20 @@ function AppShell({
                 }}
               >
                 גיבוי ושחזור
+              </button>
+              <button
+                type="button"
+                className="settings-menu-item"
+                role="menuitem"
+                onClick={() => {
+                  setSettingsOpen(false);
+                  setWhatsappOpen(true);
+                }}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 16, verticalAlign: "middle", marginLeft: 4 }}>
+                  chat
+                </span>
+                חיבור לוואטסאפ
               </button>
               <button
                 type="button"
@@ -1089,6 +1105,8 @@ function AppShell({
       )}
 
       <BackupSheet open={backupOpen} userId={userId} onClose={() => setBackupOpen(false)} />
+
+      <WhatsAppLinkSheet open={whatsappOpen} onClose={() => setWhatsappOpen(false)} />
 
       <ReminderTimesSheet
         open={reminderSheetOpen}
