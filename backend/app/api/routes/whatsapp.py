@@ -66,6 +66,9 @@ class LinkStatusOut(BaseModel):
     linked: bool
     phone: str | None = None
     code_expires_at: datetime.datetime | None = None
+    # False while the Cloud API env vars are missing: the app hides the row so
+    # nobody creates a code for a bot that cannot answer.
+    configured: bool = True
 
 
 class LinkCodeOut(BaseModel):
@@ -114,6 +117,16 @@ def _as_utc(value: datetime.datetime | None) -> datetime.datetime | None:
 def _is_expired(value: datetime.datetime | None, now: datetime.datetime) -> bool:
     expires = _as_utc(value)
     return expires is None or expires <= now
+
+
+def is_configured() -> bool:
+    """True only when every env var the bot needs to work is present."""
+    return bool(
+        settings.whatsapp_token
+        and settings.whatsapp_phone_number_id
+        and settings.whatsapp_app_secret
+        and settings.whatsapp_verify_token
+    )
 
 
 def _linked_row(db: Session, phone: str) -> WhatsAppLink | None:
@@ -303,6 +316,7 @@ def get_link_status(
         linked=linked,
         phone=mask_phone(row.phone) if linked else None,
         code_expires_at=None if linked else (row.code_expires_at if row else None),
+        configured=is_configured(),
     )
 
 
@@ -345,4 +359,4 @@ def unlink(
         row.code_expires_at = None
         row.code_created_at = None
         db.commit()
-    return LinkStatusOut(linked=False)
+    return LinkStatusOut(linked=False, configured=is_configured())

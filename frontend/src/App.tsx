@@ -28,6 +28,7 @@ import { WhatsAppLinkSheet } from "./components/WhatsAppLinkSheet";
 import { applyTheme } from "./hooks/useDarkMode";
 import { useWaterTracker } from "./hooks/useWaterTracker";
 import { useUserSettings } from "./hooks/useUserSettings";
+import { useWhatsAppConfigured } from "./hooks/useWhatsAppConfigured";
 import { useOnlineStatus } from "./hooks/useOnlineStatus";
 import { useIngredientRows } from "./hooks/useIngredientRows";
 import { useSavedRecipes } from "./hooks/useSavedRecipes";
@@ -194,6 +195,8 @@ function AppShell({
     applyTheme("light");
   }, []);
   const { settings, patchSettings } = useUserSettings(userId);
+  // Hidden until the backend reports the bot configured, so nobody creates a code for nothing.
+  const whatsappConfigured = useWhatsAppConfigured(Boolean(userId));
   useEffect(() => {
     if (settings.theme === "dark" || settings.theme === "system") {
       patchSettings({ theme: "light" });
@@ -580,20 +583,22 @@ function AppShell({
               >
                 גיבוי ושחזור
               </button>
-              <button
-                type="button"
-                className="settings-menu-item"
-                role="menuitem"
-                onClick={() => {
-                  setSettingsOpen(false);
-                  setWhatsappOpen(true);
-                }}
-              >
-                <span className="material-symbols-outlined" style={{ fontSize: 16, verticalAlign: "middle", marginLeft: 4 }}>
-                  chat
-                </span>
-                חיבור לוואטסאפ
-              </button>
+              {whatsappConfigured && (
+                <button
+                  type="button"
+                  className="settings-menu-item"
+                  role="menuitem"
+                  onClick={() => {
+                    setSettingsOpen(false);
+                    setWhatsappOpen(true);
+                  }}
+                >
+                  <span className="material-symbols-outlined" style={{ fontSize: 16, verticalAlign: "middle", marginLeft: 4 }}>
+                    chat
+                  </span>
+                  חיבור לוואטסאפ
+                </button>
+              )}
               <button
                 type="button"
                 className="settings-menu-item"
