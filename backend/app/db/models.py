@@ -335,3 +335,54 @@ class CoachingMessage(Base):
     read_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+
+
+# ---------------------------------------------------------------------------
+# WhatsApp bot models
+# ---------------------------------------------------------------------------
+
+class WhatsAppLink(Base):
+    """Links one WhatsApp phone number to one app account.
+
+    The bot is multi-tenant: every inbound message resolves its sender phone to
+    a user id through this table, and every tool call runs scoped to that user.
+
+    Linking flow: the signed-in user asks the app for a one-time 6-digit code
+    (POST /whatsapp/link-code), then sends it to the bot from WhatsApp. The
+    first inbound message whose text matches a live code sets ``phone`` and
+    ``verified_at`` and clears the code, so a code can be used once.
+
+    Only ``link_code_hash`` is stored (HMAC-SHA256 with JWT_SECRET as key), so a
+    database dump cannot be turned back into a code.
+    """
+
+    __tablename__ = "whatsapp_links"
+    __table_args__ = (
+        Index("ix_wl_phone", "phone", unique=True),
+    )
+
+    id: Mapped[str] = mapped_column(
+        String(36), primary_key=True, default=lambda: str(uuid.uuid4())
+    )
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"),
+        unique=True, index=True, nullable=False
+    )
+    # Digits only, as WhatsApp sends them (e.g. "972524357727"). NULL until linked.
+    phone: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    link_code_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    code_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    code_created_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    verified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, onupdate=_utcnow, nullable=False
+    )

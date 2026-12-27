@@ -1,0 +1,126 @@
+# WhatsApp bot
+
+Users can text what they eat to a WhatsApp bot and have it land in their own
+food journal. The bot is part of the existing FastAPI backend (no separate
+service): `POST /whatsapp/webhook` receives Meta's events and calls the same
+service layer the app uses.
+
+```
+WhatsApp user ──▶ Meta Cloud API ──▶ POST /whatsapp/webhook  (this backend, Render)
+                                        │
+                                        ├─ X-Hub-Signature-256 check
+                                        ├─ phone → user via whatsapp_links
+                                        └─ agent loop (OpenAI) ──▶ tools ──▶ user_data buckets
+                                                                        (tracker / history / water)
+```
+
+## Account linking (multi-tenant)
+
+The bot serves every app user, each against their own data. A WhatsApp number
+is only ever bound to one account, and one account to one number:
+
+1. In the app: **⚙️ → חיבור לוואטסאפ → צור קוד**. `POST /whatsapp/link-code`
+   returns a 6-digit code that is valid for `WHATSAPP_LINK_CODE_TTL_MINUTES`
+   (default 10) and stored only as an HMAC of the code.
+2. The user sends that code to the bot from WhatsApp.
+3. The bot links the sender's number to the account, replies once, and clears
+   the code — a code works exactly once.
+
+Messages from an unlinked number get one short explanation of the linking flow
+(once per hour per number) and touch no data. `DELETE /whatsapp/link` unlinks.
+
+## Tools the agent has
+
+| Tool | What it does |
+| --- | --- |
+| `lookup_food` | Nutrition per 100 g from the local Hebrew dataset, then Open Food Facts; optional portion scaling |
+| `log_meal` | Appends one entry to today's tracker (rolls the day over and archives yesterday into `history`) |
+| `today_totals` | Target, consumed, remaining |
+| `week_summary` | The app's own weekly summary (`services/weekly_summary.py`) |
+| `add_water` | Adds water (default 180 ml = one cup) |
+
+**Own data only.** A tool call always runs as the user resolved from the
+sender's WhatsApp link; no tool accepts a user id, and `_run_tool` rejects any
+argument that names an account. Nothing crosses accounts through the bot — the
+coach area in the app stays the only place where data is shared, because there
+the trainee grants it explicitly.
+
+The agent never invents nutrition values: `lookup_food` returns `found: false`
+and the prompt tells it to ask the user instead. The app's AI *estimator* is
+deliberately not wired in — the bot only records numbers from a lookup or from
+the user.
+
+No workout tool: `workout_log` is a nested sessions → exercises → sets blob, and
+workout work in the app is paused. Worth adding when that surface settles.
+
+## Environment variables
+
+| Variable | Required | Notes |
+| --- | --- | --- |
+| `WHATSAPP_VERIFY_TOKEN` | yes | Any random string; paste the same value into Meta's "Verify token" |
+| `WHATSAPP_APP_SECRET` | yes | Meta app secret — HMAC key for `X-Hub-Signature-256`. Without it the webhook answers 503 rather than accepting unsigned payloads |
+| `WHATSAPP_TOKEN` | yes | Permanent access token for the bot number |
+| `WHATSAPP_PHONE_NUMBER_ID` | yes | The bot number's Cloud API phone number id |
+| `WHATSAPP_GRAPH_VERSION` | no | Default `v21.0` |
+| `WHATSAPP_RATE_LIMIT_PER_MINUTE` | no | Per-phone message cap, default 12 |
+| `WHATSAPP_LINK_CODE_TTL_MINUTES` | no | Default 10 |
+| `WHATSAPP_AGENT_MAX_ROUNDS` | no | Tool rounds per reply, default 4 |
+| `OPENAI_API_KEY` | yes | Already set for the app's AI fallback; the agent loop reuses it |
+| `OPENAI_MODEL` | no | Default `gpt-6-luna` |
+
+Frontend (optional, Vercel): `VITE_WHATSAPP_NUMBER` — the bot's number in
+international format (e.g. `972501234567`). When set, the linking sheet shows a
+`wa.me` link with the code prefilled.
+
+## Meta setup
+
+1. Create a Meta app → add the **WhatsApp** product → get a test or real number.
+2. Callback URL: `https://<backend-host>/whatsapp/webhook`, verify token:
+   `WHATSAPP_VERIFY_TOKEN`.
+3. Subscribe to the `messages` field.
+4. Generate a permanent token (System user) and set `WHATSAPP_TOKEN` +
+   `WHATSAPP_PHONE_NUMBER_ID` on Render.
+
+## Local testing
+
+```bash
+cd backend
+WHATSAPP_VERIFY_TOKEN=dev-token WHATSAPP_APP_SECRET=dev-secret \
+  uvicorn app.main:app --reload
+
+# handshake
+curl "http://127.0.0.1:8000/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=dev-token&hub.challenge=42"
+
+# a signed inbound text message
+python - <<'PY'
+import hashlib, hmac, json, subprocess
+secret = b"dev-secret"
+body = json.dumps({"object": "whatsapp_business_account", "entry": [{"changes": [{"value": {
+    "messages": [{"from": "972500000000", "id": "wamid.TEST", "type": "text",
+                  "text": {"body": "אכלתי תפוח"}}]}}]}]}).encode()
+sig = "sha256=" + hmac.new(secret, body, hashlib.sha256).hexdigest()
+subprocess.run(["curl", "-s", "-X", "POST", "http://127.0.0.1:8000/whatsapp/webhook",
+                "-H", "Content-Type: application/json",
+                "-H", f"X-Hub-Signature-256: {sig}", "--data-binary", body.decode()])
+PY
+```
+
+Replies go out through the real Cloud API, so to test end to end use a Meta test
+number and a real WhatsApp account. The unit tests replace the sender:
+
+```bash
+cd backend && pytest tests/test_whatsapp_signature.py tests/test_whatsapp_webhook.py tests/test_whatsapp_store.py
+```
+
+## Decisions worth knowing
+
+- **In-process rate limit and dedupe.** `services/whatsapp_guard.py` keeps the
+  per-phone window, the message-id dedupe and the wrong-code brake in memory.
+  That matches the single Render instance; behind more than one instance the
+  limits become per instance.
+- **"Today" is Israel time** (`services/reminders.israel_now`), like the push
+  reminders. A user travelling across timezones logs into the IL day.
+- **Linking needs no new column on `users`.** The link lives in
+  `whatsapp_links`; a user without a row simply has no WhatsApp access.
+- **Background replies.** The webhook acks Meta immediately and answers in a
+  background task, because Meta retries slow webhooks.
