@@ -12,6 +12,8 @@ export interface WhatsAppLinkStatus {
   /** Last four digits only, e.g. "••••7727" */
   phone: string | null;
   code_expires_at: string | null;
+  /** False while the backend lacks the WhatsApp env vars — the app hides the row. */
+  configured: boolean;
 }
 
 export interface WhatsAppLinkCode {

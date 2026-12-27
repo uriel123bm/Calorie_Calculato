@@ -360,3 +360,34 @@ def test_rate_limit_drops_messages_over_the_limit(sent, agent_calls) -> None:
         _post(_payload(phone, "אכלתי תפוח"))
 
     assert len(agent_calls) == 2
+
+
+# ---------------------------------------------------------------------------
+# configured flag (the app hides the settings row while the bot is unset up)
+# ---------------------------------------------------------------------------
+
+
+def test_link_status_reports_not_configured_without_the_cloud_api_env() -> None:
+    token = _auth_token()
+    response = client.get("/whatsapp/link", headers=_auth(token))
+    assert response.status_code == 200, response.text
+    assert response.json()["configured"] is False
+
+
+def test_link_status_reports_configured_when_every_env_var_is_set() -> None:
+    token = _auth_token()
+    object.__setattr__(settings, "whatsapp_token", "test-token")
+    object.__setattr__(settings, "whatsapp_phone_number_id", "123456")
+    # app secret and verify token are already set by the autouse fixture.
+    response = client.get("/whatsapp/link", headers=_auth(token))
+    assert response.status_code == 200, response.text
+    assert response.json()["configured"] is True
+
+
+def test_configured_flag_is_false_when_one_env_var_is_missing() -> None:
+    token = _auth_token()
+    object.__setattr__(settings, "whatsapp_token", "test-token")
+    object.__setattr__(settings, "whatsapp_phone_number_id", "123456")
+    object.__setattr__(settings, "whatsapp_verify_token", "")
+    response = client.get("/whatsapp/link", headers=_auth(token))
+    assert response.json()["configured"] is False
