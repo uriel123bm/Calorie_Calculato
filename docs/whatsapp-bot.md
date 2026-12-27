@@ -39,6 +39,12 @@ Messages from an unlinked number get one short explanation of the linking flow
 | `week_summary` | The app's own weekly summary (`services/weekly_summary.py`) |
 | `add_water` | Adds water (default 180 ml = one cup) |
 
+**Own data only.** A tool call always runs as the user resolved from the
+sender's WhatsApp link; no tool accepts a user id, and `_run_tool` rejects any
+argument that names an account. Nothing crosses accounts through the bot — the
+coach area in the app stays the only place where data is shared, because there
+the trainee grants it explicitly.
+
 The agent never invents nutrition values: `lookup_food` returns `found: false`
 and the prompt tells it to ask the user instead. The app's AI *estimator* is
 deliberately not wired in — the bot only records numbers from a lookup or from

@@ -302,6 +302,12 @@ async def _tool_add_water(
     return {"ok": True, **store.add_water(db, user_id, float(amount), today)}
 
 
+# Own data only: the resolved user id comes from the WhatsApp link and is never
+# taken from a message or from a model-produced argument.
+_FORBIDDEN_ARG_KEYS = frozenset(
+    {"user_id", "userid", "user", "account_id", "trainee_id", "coach_id", "email"}
+)
+
 TOOL_HANDLERS: dict[str, ToolHandler] = {
     "lookup_food": _tool_lookup_food,
     "log_meal": _tool_log_meal,
@@ -329,6 +335,13 @@ def _model_options() -> dict[str, Any]:
 
 
 async def _run_tool(db: Session, user_id: str, name: str, args: dict[str, Any], today: date) -> dict[str, Any]:
+    # Refuse anything that tries to name an account: the caller's user id is the
+    # only identity a tool ever runs as.
+    offending = _FORBIDDEN_ARG_KEYS & {str(key).strip().lower() for key in args}
+    if offending:
+        logger.warning("Rejected WhatsApp tool args that name an account: %s", sorted(offending))
+        return {"ok": False, "error": "user scoping is fixed by the linked account"}
+
     handler = TOOL_HANDLERS.get(name)
     if handler is None:
         return {"ok": False, "error": f"unknown tool {name!r}"}

@@ -336,3 +336,28 @@ def test_agent_loop_runs_the_tool_and_writes_only_that_users_tracker(monkeypatch
         theirs = store.get_today_tracker(db, other_id, store.today_local())
     assert [entry["name"] for entry in mine["entries"]] == ["תפוח"]
     assert theirs["entries"] == []
+
+
+def test_tool_arguments_cannot_name_another_account() -> None:
+    """Own data only: an account id in a tool argument is refused, not honoured."""
+    user_id, _ = _new_user()
+    other_id, _ = _new_user()
+    today = datetime.date(2026, 12, 27)
+
+    with SessionLocal() as db:
+        result = _run(
+            agent._run_tool(
+                db,
+                user_id,
+                "log_meal",
+                {"name": "תפוח", "calories": 95, "user_id": other_id},
+                today,
+            )
+        )
+        mine = store.get_today_tracker(db, user_id, today)
+        theirs = store.get_today_tracker(db, other_id, today)
+
+    assert result["ok"] is False
+    assert "scoping" in result["error"]
+    assert mine["entries"] == []
+    assert theirs["entries"] == []
