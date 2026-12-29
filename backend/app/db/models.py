@@ -338,19 +338,24 @@ class CoachingMessage(Base):
 
 
 # ---------------------------------------------------------------------------
-# WhatsApp bot models
+# Chat bot models (WhatsApp + Telegram)
 # ---------------------------------------------------------------------------
 
 class WhatsAppLink(Base):
-    """Links one WhatsApp phone number to one app account.
+    """One app account's link to WhatsApp, and its one live linking code.
 
     The bot is multi-tenant: every inbound message resolves its sender phone to
     a user id through this table, and every tool call runs scoped to that user.
 
     Linking flow: the signed-in user asks the app for a one-time 6-digit code
-    (POST /whatsapp/link-code), then sends it to the bot from WhatsApp. The
-    first inbound message whose text matches a live code sets ``phone`` and
-    ``verified_at`` and clears the code, so a code can be used once.
+    (POST /whatsapp/link-code), then sends it to the bot. The first inbound
+    message whose text matches a live code sets ``phone`` and ``verified_at``
+    and clears the code, so a code can be used once.
+
+    The code columns are shared by every transport: a code issued in the app
+    works on WhatsApp *or* Telegram (see ``services/chat_link.py``), and only
+    the identity columns are per transport — ``phone`` here, ``chat_id`` on
+    ``TelegramLink``.
 
     Only ``link_code_hash`` is stored (HMAC-SHA256 with JWT_SECRET as key), so a
     database dump cannot be turned back into a code.
@@ -377,6 +382,40 @@ class WhatsAppLink(Base):
     code_created_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+    verified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, onupdate=_utcnow, nullable=False
+    )
+
+
+class TelegramLink(Base):
+    """One app account's link to one Telegram chat.
+
+    Same shape as ``WhatsAppLink`` minus the code columns: the code lives on the
+    account's ``whatsapp_links`` row so it can be redeemed on either transport.
+    ``chat_id`` is Telegram's numeric chat id, kept as a string; only private
+    chats are linked, because a group has no single account behind it.
+    """
+
+    __tablename__ = "telegram_links"
+    __table_args__ = (
+        Index("ix_tl_chat_id", "chat_id", unique=True),
+    )
+
+    id: Mapped[str] = mapped_column(
+        String(36), primary_key=True, default=lambda: str(uuid.uuid4())
+    )
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"),
+        unique=True, index=True, nullable=False
+    )
+    # Telegram chat id as a string. NULL until linked, and again after unlink.
+    chat_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
     verified_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

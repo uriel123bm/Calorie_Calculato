@@ -43,15 +43,21 @@ class Settings:
     vapid_subject: str   # mailto: or https: used in VAPID claims
     # Cron endpoints secret — Vercel sends this in X-Cron-Secret header
     cron_secret: str
-    # WhatsApp Cloud API bot (optional — the webhook refuses requests when unset)
+    # Chat bot, shared by every transport (optional — the webhooks refuse when unset)
+    link_code_ttl_minutes: int     # how long a 6-digit linking code stays valid
+    chat_agent_max_rounds: int     # tool rounds per reply
+    # WhatsApp Cloud API transport
     whatsapp_verify_token: str     # GET handshake: hub.verify_token must equal this
     whatsapp_app_secret: str       # Meta app secret — HMAC key for X-Hub-Signature-256
     whatsapp_token: str            # permanent access token used to send replies
     whatsapp_phone_number_id: str  # the bot number's Cloud API phone number id
     whatsapp_graph_version: str    # Graph API version, e.g. v21.0
     whatsapp_rate_limit_per_minute: int
-    whatsapp_link_code_ttl_minutes: int
-    whatsapp_agent_max_rounds: int
+    # Telegram Bot API transport
+    telegram_bot_token: str        # BotFather token used to send replies
+    telegram_webhook_secret: str   # setWebhook secret_token — checked on every update
+    telegram_api_base: str         # Bot API base; overridable for a local stub
+    telegram_rate_limit_per_minute: int
 
 
 def _parse_origins(raw: str) -> list[str]:
@@ -132,8 +138,22 @@ def get_settings() -> Settings:
         whatsapp_phone_number_id=os.getenv("WHATSAPP_PHONE_NUMBER_ID", "").strip(),
         whatsapp_graph_version=os.getenv("WHATSAPP_GRAPH_VERSION", "v21.0").strip() or "v21.0",
         whatsapp_rate_limit_per_minute=_env_int("WHATSAPP_RATE_LIMIT_PER_MINUTE", 12, minimum=1),
-        whatsapp_link_code_ttl_minutes=_env_int("WHATSAPP_LINK_CODE_TTL_MINUTES", 10, minimum=1),
-        whatsapp_agent_max_rounds=_env_int("WHATSAPP_AGENT_MAX_ROUNDS", 4, minimum=1, maximum=8),
+        # Renamed when the bot became multi-transport; the old names still work.
+        link_code_ttl_minutes=_env_int(
+            "LINK_CODE_TTL_MINUTES", _env_int("WHATSAPP_LINK_CODE_TTL_MINUTES", 10), minimum=1
+        ),
+        chat_agent_max_rounds=_env_int(
+            "CHAT_AGENT_MAX_ROUNDS",
+            _env_int("WHATSAPP_AGENT_MAX_ROUNDS", 4),
+            minimum=1,
+            maximum=8,
+        ),
+        telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN", "").strip(),
+        telegram_webhook_secret=os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip(),
+        telegram_api_base=(
+            os.getenv("TELEGRAM_API_BASE", "").strip() or "https://api.telegram.org"
+        ),
+        telegram_rate_limit_per_minute=_env_int("TELEGRAM_RATE_LIMIT_PER_MINUTE", 12, minimum=1),
     )
 
 

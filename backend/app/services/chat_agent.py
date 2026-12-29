@@ -1,4 +1,8 @@
-"""The WhatsApp agent loop: one inbound text in, one Hebrew reply out.
+"""The chat agent loop: one inbound text in, one Hebrew reply out.
+
+Transport-neutral on purpose: the WhatsApp and Telegram webhooks both resolve a
+sender to a user id and call ``run_agent`` here, so the model, the tools and the
+account scoping are defined exactly once.
 
 The model is a tool-using assistant over the *app's own* service layer — every
 tool reads or writes ``user_data`` through ``user_data_store`` and is scoped to
@@ -132,7 +136,7 @@ TOOLS: list[dict[str, Any]] = [
     },
 ]
 
-SYSTEM_PROMPT = """אתה העוזר של אפליקציית מעקב הקלוריות של המשתמש, ומדבר איתו בוואטסאפ.
+SYSTEM_PROMPT = """אתה העוזר של אפליקציית מעקב הקלוריות של המשתמש, ומדבר איתו בצ'אט (וואטסאפ או טלגרם).
 תפקידך: לרשום מה שהוא אוכל ושותה ביומן שלו, ולדווח לו איפה הוא עומד מול היעד.
 
 חוקים:
@@ -302,7 +306,7 @@ async def _tool_add_water(
     return {"ok": True, **store.add_water(db, user_id, float(amount), today)}
 
 
-# Own data only: the resolved user id comes from the WhatsApp link and is never
+# Own data only: the resolved user id comes from the chat link and is never
 # taken from a message or from a model-produced argument.
 _FORBIDDEN_ARG_KEYS = frozenset(
     {"user_id", "userid", "user", "account_id", "trainee_id", "coach_id", "email"}
@@ -339,7 +343,7 @@ async def _run_tool(db: Session, user_id: str, name: str, args: dict[str, Any], 
     # only identity a tool ever runs as.
     offending = _FORBIDDEN_ARG_KEYS & {str(key).strip().lower() for key in args}
     if offending:
-        logger.warning("Rejected WhatsApp tool args that name an account: %s", sorted(offending))
+        logger.warning("Rejected chat tool args that name an account: %s", sorted(offending))
         return {"ok": False, "error": "user scoping is fixed by the linked account"}
 
     handler = TOOL_HANDLERS.get(name)
@@ -348,7 +352,7 @@ async def _run_tool(db: Session, user_id: str, name: str, args: dict[str, Any], 
     try:
         return await handler(db, user_id, args, today)
     except Exception:  # noqa: BLE001 — a failing tool must not kill the reply
-        logger.exception("WhatsApp tool %s failed", name)
+        logger.exception("chat tool %s failed", name)
         return {"ok": False, "error": "tool_failed"}
 
 
@@ -365,13 +369,13 @@ def _parse_args(raw: str | None) -> dict[str, Any]:
 async def run_agent(db: Session, user: User, text: str, today: date | None = None) -> str:
     """Answer one inbound message for one user. Returns the reply text."""
     if not settings.openai_api_key:
-        logger.warning("OPENAI_API_KEY is not set; WhatsApp agent cannot answer.")
+        logger.warning("OPENAI_API_KEY is not set; the chat agent cannot answer.")
         return NOT_CONFIGURED_REPLY
 
     try:
         from openai import AsyncOpenAI
     except ImportError:
-        logger.warning("openai package is not installed; WhatsApp agent cannot answer.")
+        logger.warning("openai package is not installed; the chat agent cannot answer.")
         return NOT_CONFIGURED_REPLY
 
     today = today or store.today_local()
@@ -382,7 +386,7 @@ async def run_agent(db: Session, user: User, text: str, today: date | None = Non
     ]
 
     try:
-        for _ in range(settings.whatsapp_agent_max_rounds):
+        for _ in range(settings.chat_agent_max_rounds):
             response = await asyncio.wait_for(
                 client.chat.completions.create(
                     model=settings.openai_model,
@@ -447,8 +451,8 @@ async def run_agent(db: Session, user: User, text: str, today: date | None = Non
         content = (response.choices[0].message.content or "").strip()
         return content or FALLBACK_REPLY
     except asyncio.TimeoutError:
-        logger.warning("WhatsApp agent timed out for user %s", user.id)
+        logger.warning("chat agent timed out for user %s", user.id)
         return FALLBACK_REPLY
     except Exception:  # noqa: BLE001
-        logger.exception("WhatsApp agent failed for user %s", user.id)
+        logger.exception("chat agent failed for user %s", user.id)
         return FALLBACK_REPLY
