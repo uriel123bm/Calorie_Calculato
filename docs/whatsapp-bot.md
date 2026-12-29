@@ -24,7 +24,7 @@ WhatsApp user ──▶ Meta Cloud API ──▶ POST /whatsapp/webhook  (this b
 The bot serves every app user, each against their own data. A WhatsApp number
 is only ever bound to one account, and one account to one number:
 
-1. In the app: **⚙️ → חיבור לוואטסאפ → צור קוד**. `POST /whatsapp/link-code`
+1. In the app: **⚙️ → חיבור לבוט → צור קוד**. `POST /whatsapp/link-code`
    returns a 6-digit code that is valid for `LINK_CODE_TTL_MINUTES` (default 10)
    and stored only as an HMAC of the code.
 2. The user sends that code to the bot from WhatsApp (or Telegram — the code is
@@ -34,6 +34,8 @@ is only ever bound to one account, and one account to one number:
 
 Messages from an unlinked number get one short explanation of the linking flow
 (once per hour per number) and touch no data. `DELETE /whatsapp/link` unlinks.
+Telegram additionally offers a one-tap deep link with the code - see
+[telegram-bot.md](telegram-bot.md).
 
 ## Tools the agent has
 
@@ -76,7 +78,7 @@ workout work in the app is paused. Worth adding when that surface settles.
 
 Frontend (optional, Vercel): `VITE_WHATSAPP_NUMBER` — the bot's number in
 international format (e.g. `972501234567`). When set, the linking sheet shows a
-`wa.me` link with the code prefilled.
+`wa.me` link with the code prefilled, and WhatsApp is listed next to Telegram.
 
 ## Meta setup
 

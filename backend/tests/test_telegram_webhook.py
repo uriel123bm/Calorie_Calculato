@@ -304,6 +304,65 @@ def test_a_chat_already_linked_to_another_account_is_not_moved(sent) -> None:
     assert client.get("/telegram/link", headers=_auth(second)).json()["linked"] is True
 
 
+def test_start_deep_link_links_the_chat(sent, agent_calls) -> None:
+    """t.me/<bot>?start=<code> arrives as "/start <code>" - one tap, same checks."""
+    token = _auth_token()
+    chat_id = 900000023
+    created = client.post("/whatsapp/link-code", headers=_auth(token))
+    code = created.json()["code"]
+
+    _post(_update(chat_id, f"/start {code}"))
+
+    assert any("החיבור בוצע" in text for _, text in sent)
+    assert client.get("/telegram/link", headers=_auth(token)).json()["linked"] is True
+
+    sent.clear()
+    _post(_update(chat_id, "אכלתי תפוח"))
+    assert agent_calls == [(_user_id(token), "אכלתי תפוח")]
+
+
+def test_start_with_an_expired_code_is_rejected(sent) -> None:
+    import datetime
+
+    token = _auth_token()
+    created = client.post("/whatsapp/link-code", headers=_auth(token))
+    code = created.json()["code"]
+    with SessionLocal() as db:
+        row = db.query(WhatsAppLink).filter(WhatsAppLink.user_id == _user_id(token)).first()
+        assert row is not None
+        row.code_expires_at = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(
+            minutes=1
+        )
+        db.commit()
+
+    _post(_update(900000024, f"/start {code}"))
+
+    assert any("לא תקין" in text for _, text in sent)
+    assert client.get("/telegram/link", headers=_auth(token)).json()["linked"] is False
+
+
+def test_start_with_a_used_code_does_not_link_a_second_chat(sent) -> None:
+    token = _auth_token()
+    created = client.post("/whatsapp/link-code", headers=_auth(token))
+    code = created.json()["code"]
+    _post(_update(900000025, f"/start {code}"))
+
+    sent.clear()
+    _post(_update(900000026, f"/start {code}"))
+
+    assert any("לא תקין" in text for _, text in sent)
+    with SessionLocal() as db:
+        assert db.query(TelegramLink).filter(TelegramLink.chat_id == "900000026").count() == 0
+
+
+def test_plain_start_without_a_code_gets_the_link_instructions(sent, agent_calls) -> None:
+    _post(_update(900000027, "/start"))
+
+    assert agent_calls == []
+    assert len(sent) == 1
+    assert "לחבר" in sent[0][1]
+
+
 def test_linked_chat_sending_a_code_does_not_run_the_agent(sent, agent_calls) -> None:
     token = _auth_token()
     chat_id = 900000016

@@ -30,11 +30,19 @@ Telegram user ──▶ Bot API ──▶ POST /telegram/webhook  (this backend,
 
 One code belongs to the account, not to a transport:
 
-1. In the app: **⚙️ → חיבור לוואטסאפ → צור קוד** (`POST /whatsapp/link-code`).
-   The row is still labeled WhatsApp, but the code is transport-neutral.
+1. In the app: **⚙️ → חיבור לבוט → צור קוד** (`POST /whatsapp/link-code`).
+   The sheet lists the channels the backend serves (Telegram, and WhatsApp once
+   its env vars are set) and the code is transport-neutral.
 2. Send that code to the bot on Telegram (or WhatsApp — whichever you message first).
 3. The first transport to receive a live code binds its identity and clears the
    code, so a code works exactly once, on one channel.
+
+In the sheet, **פתח את טלגרם עם הקוד** opens `https://t.me/<bot>?start=<code>`.
+Telegram delivers that to the webhook as `/start <code>`, which
+`chat_link.extract_code` reads exactly like a bare code, so the one-tap path goes
+through the same single-use and expiry checks - there is no shortcut around them.
+The bot's username comes from `VITE_TELEGRAM_BOT_USERNAME`, defaulting to
+`calorie_uriel_bot`. WhatsApp keeps the copy-paste path: it has no deep link.
 
 A Telegram chat with no link gets one short explanation of the linking flow
 (once per hour per chat) and touches no data. `DELETE /telegram/link` unlinks;
@@ -54,6 +62,7 @@ Messages from other bots are ignored too.
 | `LINK_CODE_TTL_MINUTES` | no | Code lifetime, default 10 (shared with WhatsApp) |
 | `CHAT_AGENT_MAX_ROUNDS` | no | Tool rounds per reply, default 4 (shared) |
 | `OPENAI_API_KEY` | yes | Already set for the app; the agent loop reuses it |
+| `VITE_TELEGRAM_BOT_USERNAME` | no | Frontend (Vercel): the bot's `@username`, e.g. `calorie_uriel_bot`. When set, the linking sheet links straight to the bot |
 
 ## BotFather setup
 
