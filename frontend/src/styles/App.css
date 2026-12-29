@@ -7188,6 +7188,45 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 
 .home-today-card {
   margin-top: 4px;
+  position: relative;
+}
+
+/* ── רובוט הבוט: פינה ימנית-תחתונה של כרטיס היעדים ──
+   מופיע רק כל עוד אין חיבור לבוט, ונעלם ברגע שיש חיבור. */
+.home-bot-robot {
+  position: absolute;
+  inset-inline-end: 8px;
+  bottom: 6px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-low, #eef2ef);
+  border: 1px solid var(--border-subtle, #dfe5e2);
+  color: var(--primary);
+  cursor: pointer;
+  z-index: 2;
+  animation: bot-robot-drift 3.4s ease-in-out infinite;
+}
+
+.home-bot-robot .material-symbols-outlined { font-size: 19px; }
+
+.home-bot-robot:hover,
+.home-bot-robot:focus-visible {
+  animation-play-state: paused;
+  transform: scale(1.08);
+}
+
+@keyframes bot-robot-drift {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50%      { transform: translateY(-4px) rotate(4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-bot-robot { animation: none; }
 }
 
 .home-meals-section {

@@ -28,7 +28,7 @@ import { ChatLinkSheet } from "./components/ChatLinkSheet";
 import { applyTheme } from "./hooks/useDarkMode";
 import { useWaterTracker } from "./hooks/useWaterTracker";
 import { useUserSettings } from "./hooks/useUserSettings";
-import { useChatBotConfigured } from "./hooks/useChatBotConfigured";
+import { useChatBotStatus } from "./hooks/useChatBotStatus";
 import { useOnlineStatus } from "./hooks/useOnlineStatus";
 import { useIngredientRows } from "./hooks/useIngredientRows";
 import { useSavedRecipes } from "./hooks/useSavedRecipes";
@@ -196,7 +196,7 @@ function AppShell({
   }, []);
   const { settings, patchSettings } = useUserSettings(userId);
   // Hidden until the backend reports the bot configured, so nobody creates a code for nothing.
-  const chatBotConfigured = useChatBotConfigured(Boolean(userId));
+  const { configured: chatBotConfigured, linked: chatBotLinked } = useChatBotStatus(Boolean(userId));
   useEffect(() => {
     if (settings.theme === "dark" || settings.theme === "system") {
       patchSettings({ theme: "light" });
@@ -773,6 +773,9 @@ function AppShell({
             macroTargets={settings.macroTargets}
             onMacroTargetsChange={(targets) => patchSettings({ macroTargets: targets })}
             onOpenJournal={() => setActiveTab("journal")}
+            onOpenBotLink={
+              chatBotConfigured && !chatBotLinked ? () => setChatBotOpen(true) : undefined
+            }
           />
         )}
 

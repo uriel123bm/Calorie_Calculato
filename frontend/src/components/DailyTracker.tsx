@@ -13,6 +13,7 @@ import {
   formatDailyJournalText,
   shareTextIfPossible,
 } from "../utils/exportText";
+import { BotRobotButton } from "./BotRobotButton";
 import { PdfExportButton } from "./PdfExportButton";
 import { entryToDailyInput } from "../utils/recentMeals";
 import { lastLoggedDay } from "../utils/copyLastDay";
@@ -42,6 +43,11 @@ interface Props {
   onMacroTargetsChange?: (targets: MacroTargets) => void;
   /** פתיחת היומן — הכרטיס הראשי, אחרי שהיומן ירד מהניווט התחתון */
   onOpenJournal?: () => void;
+  /**
+   * פתיחת חיבור הבוט. App מעביר אותו רק כשהבוט מוגדר ועדיין לא מחובר, כך
+   * שהרובוט נעלם מהכרטיס ברגע שיש חיבור.
+   */
+  onOpenBotLink?: () => void;
 }
 
 const WATER_GOAL_OPTIONS = [1.5, 2, 2.5, 3, 3.5, 4];
@@ -149,6 +155,7 @@ export function DailyTracker({
   macroTargets,
   onMacroTargetsChange,
   onOpenJournal,
+  onOpenBotLink,
 }: Props) {
   const dayExportRef = useRef<HTMLDivElement>(null);
   const [exportFlash, setExportFlash] = useState<string | null>(null);
@@ -338,6 +345,8 @@ export function DailyTracker({
                 </div>
               );
             })()}
+
+            {onOpenBotLink && <BotRobotButton onClick={onOpenBotLink} />}
 
             {editingMacros && onMacroTargetsChange && (
               <div className="macro-targets-editor">

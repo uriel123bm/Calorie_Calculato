@@ -134,4 +134,30 @@ describe("DailyTracker", () => {
       expect(screen.queryByRole("button", { name: /העתק מאתמול/ })).not.toBeInTheDocument();
     });
   });
+
+  describe("bot robot in the goals card", () => {
+    const base = {
+      state: { date: "2026-04-28", targetCalories: 2200, entries: [] } as DailyTrackerState,
+      history: [],
+      streak: 0,
+      setTarget: () => {},
+      addEntry: () => {},
+      removeEntry: () => {},
+      resetDay: () => {},
+    };
+
+    it("is there while the bot is not connected and opens the link sheet", () => {
+      const onOpenBotLink = vi.fn();
+      render(<DailyTracker {...base} onOpenBotLink={onOpenBotLink} />);
+
+      fireEvent.click(screen.getByRole("button", { name: "חיבור לבוט" }));
+      expect(onOpenBotLink).toHaveBeenCalledTimes(1);
+    });
+
+    it("is gone once the bot is connected", () => {
+      render(<DailyTracker {...base} />);
+
+      expect(screen.queryByRole("button", { name: "חיבור לבוט" })).not.toBeInTheDocument();
+    });
+  });
 });
