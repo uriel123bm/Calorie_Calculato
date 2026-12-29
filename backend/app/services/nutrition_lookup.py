@@ -35,6 +35,9 @@ class LookupResult:
     matched_name: str
     unit_weight_g: Optional[float] = None
     needs_confirmation: bool = False
+    # True only for an exact hit on a catalog name or alias: the one case where
+    # the bot may record without asking.
+    exact: bool = False
 
 
 # ---------------------------------------------------------------------------
@@ -44,6 +47,18 @@ class LookupResult:
 
 _PUNCT_RE = re.compile(r"[\s\u00A0\-_\.,/\\!?\"'״׳`׃]+")
 
+# "5 אחוז" is how people write "5%"; the catalog uses the sign.
+_PERCENT_WORDS = {"אחוז": "%", "אחוזים": "%", "percent": "%"}
+# Packaging words carry no nutrition: "קופסת קוטג' 5 אחוז" is "קוטג' 5%".
+_CONTAINER_WORDS = frozenset(
+    {
+        "קופסת", "קופסה", "קופסא", "גביע", "גביעים", "יחידה", "יחידות", "מנה", "מנות",
+        "חבילה", "חבילת", "פרוסה", "פרוסות", "בקבוק", "בקבוקון", "כוס", "כוסות",
+        "כף", "כפית", "צלחת", "אריזה", "אריזת", "שקית", "פחית", "קרטון", "מארז",
+        "pack", "packet", "cup", "slice", "can", "bottle", "box",
+    }
+)
+
 
 def _normalize(name: str) -> str:
     """Normalize a Hebrew/English ingredient name for matching."""
@@ -52,7 +67,16 @@ def _normalize(name: str) -> str:
     decomposed = unicodedata.normalize("NFKC", name).lower().strip()
     decomposed = _PUNCT_RE.sub(" ", decomposed)
     decomposed = decomposed.replace("\u05BE", " ")
-    return decomposed.strip()
+    tokens = [_PERCENT_WORDS.get(token, token) for token in decomposed.split()]
+    collapsed = re.sub(r"\s*%\s*", "%", " ".join(tokens))
+    return collapsed.strip()
+
+
+def _strip_containers(normalized: str) -> str:
+    """Drop packaging words, keeping the food itself ('קופסת קוטג 5%' -> 'קוטג 5%')."""
+    tokens = [token for token in normalized.split() if token not in _CONTAINER_WORDS]
+    core = " ".join(tokens).strip()
+    return core or normalized
 
 
 # ---------------------------------------------------------------------------
@@ -120,57 +144,60 @@ def _substring_rank_key(
     return None
 
 
-def _local_lookup(name: str) -> Optional[LookupResult]:
+def _local_candidates(name: str, limit: int = 3) -> list[LookupResult]:
+    """Every plausible local match, best first.
+
+    An exact hit on a catalog name or alias (after dropping packaging words and
+    normalising "%") is the only confident answer; anything else is a guess the
+    bot must show before it records.
+    """
     needle = _normalize(name)
     if not needle:
-        return None
+        return []
+    core = _strip_containers(needle)
 
     dataset = _load_local_dataset()
-
-    for entry in dataset:
-        for cand in [entry["name"], *entry.get("aliases", [])]:
-            nc = _normalize(str(cand) if cand else "")
-            if nc and nc == needle:
-                return LookupResult(
-                    nutrition=NutritionPer100g(**entry["nutrition_per_100g"]),
-                    confidence=0.95,
-                    source="local",
-                    matched_name=str(cand).strip() if cand else entry["name"],
-                    unit_weight_g=entry.get("unit_weight_g"),
-                    needs_confirmation=False,
-                )
-
-    best_rank: tuple[int, int, int, int | float, int] | None = None
-    chosen_entry: dict | None = None
-    matched_label: str | None = None
+    scored: dict[int, tuple[tuple[int, int, int, int], dict, str, bool]] = {}
 
     for i, entry in enumerate(dataset):
         for cand in [entry["name"], *entry.get("aliases", [])]:
             nc = _normalize(str(cand) if cand else "")
-            if not nc or nc == needle:
+            if not nc:
                 continue
-            rk = _substring_rank_key(needle, nc, i)
-            if rk is None:
-                continue
-            if best_rank is None or rk > best_rank:
-                best_rank = rk
-                chosen_entry = entry
-                matched_label = str(cand).strip() if cand else entry["name"]
+            label = str(cand).strip() or entry["name"]
+            if nc == needle or nc == core:
+                key, exact = (5, 0, len(nc), -i), True
+            else:
+                rk = _substring_rank_key(core, nc, i)
+                if rk is None:
+                    continue
+                key, exact = (int(rk[0]), int(rk[1]), int(rk[2]), int(rk[3])), False
+            previous = scored.get(i)
+            if previous is None or key > previous[0]:
+                scored[i] = (key, entry, label, exact)
 
-    if chosen_entry is None or matched_label is None:
-        return None
+    ordered = sorted(scored.values(), key=lambda item: item[0], reverse=True)[:limit]
+    results: list[LookupResult] = []
+    for key, entry, label, exact in ordered:
+        tier = key[0]
+        confidence = 0.95 if exact else (0.85 if tier >= 3 else 0.8)
+        results.append(
+            LookupResult(
+                nutrition=NutritionPer100g(**entry["nutrition_per_100g"]),
+                confidence=confidence,
+                source="local",
+                matched_name=label,
+                unit_weight_g=entry.get("unit_weight_g"),
+                needs_confirmation=not exact,
+                exact=exact,
+            )
+        )
+    return results
 
-    tier = (best_rank or (0,))[0]
-    confidence = 0.85 if tier >= 3 else 0.83
 
-    return LookupResult(
-        nutrition=NutritionPer100g(**chosen_entry["nutrition_per_100g"]),
-        confidence=confidence,
-        source="local",
-        matched_name=matched_label or chosen_entry["name"],
-        unit_weight_g=chosen_entry.get("unit_weight_g"),
-        needs_confirmation=True,
-    )
+def _local_lookup(name: str) -> Optional[LookupResult]:
+    candidates = _local_candidates(name, limit=1)
+    return candidates[0] if candidates else None
 
 
 # ---------------------------------------------------------------------------
@@ -272,7 +299,7 @@ def _map_off_product(product: dict) -> Optional[NutritionPer100g]:
     )
 
 
-async def _openfoodfacts_lookup(name: str) -> Optional[LookupResult]:
+async def _openfoodfacts_candidates(name: str, limit: int = 2) -> list[LookupResult]:
     params = {
         "search_terms": name,
         "search_simple": 1,
@@ -310,26 +337,59 @@ async def _openfoodfacts_lookup(name: str) -> Optional[LookupResult]:
         ranked.append((sc, nutrition, str(matched)))
 
     if not ranked:
-        return None
+        return []
 
     ranked.sort(key=lambda t: t[0], reverse=True)
-    best_score, nutrition, matched = ranked[0]
-    decision = off_suggestion(best_score)
-    if decision is None:
-        return None
-    needs_confirmation, confidence = decision
-    return LookupResult(
-        nutrition=nutrition,
-        confidence=confidence,
-        source="openfoodfacts",
-        matched_name=matched,
-        needs_confirmation=needs_confirmation,
-    )
+    results: list[LookupResult] = []
+    for score, nutrition, matched in ranked[:limit]:
+        decision = off_suggestion(score)
+        if decision is None:
+            continue
+        _, confidence = decision
+        # Open Food Facts titles are crowd-sourced and its Hebrew search is
+        # loose: a hit is a suggestion to confirm, never a confirmed match.
+        results.append(
+            LookupResult(
+                nutrition=nutrition,
+                confidence=confidence,
+                source="openfoodfacts",
+                matched_name=matched,
+                needs_confirmation=True,
+                exact=False,
+            )
+        )
+    return results
 
 
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
+
+
+async def lookup_candidates(name: str, limit: int = 3) -> list[LookupResult]:
+    """Every plausible match for ``name``, best first — what the bot shows the user.
+
+    The local catalog answers first. Open Food Facts is consulted when the local
+    catalog has no exact hit, and its results are always marked as needing
+    confirmation: its Hebrew titles are crowd-sourced and its search is loose, so
+    a plausible-but-wrong product is exactly the failure this guards against.
+    """
+    local = _local_candidates(name, limit=limit)
+    if local and local[0].exact:
+        # One confident answer needs no menu: the exact product is the answer.
+        return local[:1]
+
+    remaining = max(1, limit - len(local))
+    off = await _openfoodfacts_candidates(name, limit=remaining)
+    merged = list(local)
+    seen = {_normalize(item.matched_name) for item in merged}
+    for candidate in off:
+        key = _normalize(candidate.matched_name)
+        if key in seen:
+            continue
+        seen.add(key)
+        merged.append(candidate)
+    return merged[:limit]
 
 
 async def lookup(name: str) -> Optional[LookupResult]:
@@ -341,5 +401,5 @@ async def lookup(name: str) -> Optional[LookupResult]:
     local = _local_lookup(name)
     if local is not None:
         return local
-
-    return await _openfoodfacts_lookup(name)
+    off = await _openfoodfacts_candidates(name, limit=1)
+    return off[0] if off else None

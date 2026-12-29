@@ -253,3 +253,190 @@ def add_water(
 
     total_ml = sum(int(_num(item.get("amountMl"))) for item in entries)
     return {"date": state["date"], "totalMl": total_ml, "goalMl": goal_ml}
+
+
+# ---------------------------------------------------------------------------
+# The rest of the app's buckets, read-only plus workout writes
+# ---------------------------------------------------------------------------
+
+BODY_KEY = "body"
+SETTINGS_KEY = "settings"
+PRODUCTS_KEY = "products"
+MEALS_KEY = "meals"
+WORKOUT_LOG_KEY = "workout_log"
+VITAMINS_CONFIG_KEY = "vitamins_config"
+VITAMINS_LOG_KEY = "vitamins_log"
+
+# The weekly resistance-workout target from his plan (frontend template default).
+DEFAULT_WEEKLY_WORKOUTS = 3
+# Keeps the workout blob under MAX_BLOB_BYTES for years of sessions.
+MAX_WORKOUT_SESSIONS = 200
+
+
+def read_macro_targets(db: Session, user_id: str) -> dict[str, float] | None:
+    """The user's own protein/carbs/fat targets, when he set them."""
+    settings_blob = read_bucket(db, user_id, SETTINGS_KEY)
+    if not isinstance(settings_blob, dict):
+        return None
+    targets = settings_blob.get("macroTargets")
+    if not isinstance(targets, dict):
+        return None
+    clean: dict[str, float] = {}
+    for key in ("protein", "carbs", "fat"):
+        value = targets.get(key)
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0:
+            clean[key] = float(value)
+    return clean or None
+
+
+def water_today(db: Session, user_id: str, today: datetime.date | None = None) -> dict[str, Any] | None:
+    today = today or today_local()
+    stored = read_bucket(db, user_id, WATER_KEY)
+    if not isinstance(stored, dict):
+        return None
+    entries = [item for item in stored.get("entries") or [] if isinstance(item, dict)]
+    goal = int(_num(stored.get("goalMl"))) or DEFAULT_WATER_GOAL_ML
+    total = 0
+    if stored.get("date") == today.isoformat():
+        total = sum(int(_num(item.get("amountMl"))) for item in entries)
+    return {"date": today.isoformat(), "totalMl": total, "goalMl": goal}
+
+
+def vitamins_today(db: Session, user_id: str, today: datetime.date | None = None) -> dict[str, Any] | None:
+    today = today or today_local()
+    config = read_bucket(db, user_id, VITAMINS_CONFIG_KEY)
+    if not isinstance(config, list) or not config:
+        return None
+    names = {
+        str(item.get("id")): str(item.get("name") or "")
+        for item in config
+        if isinstance(item, dict) and item.get("id")
+    }
+    taken_ids: list[str] = []
+    log = read_bucket(db, user_id, VITAMINS_LOG_KEY)
+    if isinstance(log, list):
+        for day in log:
+            if isinstance(day, dict) and day.get("date") == today.isoformat():
+                taken_ids = [str(item) for item in day.get("taken") or []]
+                break
+    taken = [names[item] for item in taken_ids if item in names]
+    pending = [name for key, name in names.items() if key not in taken_ids]
+    return {"taken": taken, "pending": pending, "configured": len(names)}
+
+
+def read_workout_log(db: Session, user_id: str) -> dict[str, Any]:
+    stored = read_bucket(db, user_id, WORKOUT_LOG_KEY)
+    if not isinstance(stored, dict):
+        return {"version": 1, "sessions": []}
+    sessions = [item for item in stored.get("sessions") or [] if isinstance(item, dict)]
+    return {"version": 1, "sessions": sessions}
+
+
+def build_workout_session(
+    *,
+    name: str,
+    session_date: str,
+    status: str,
+    exercises: list[dict[str, Any]],
+    now: datetime.datetime | None = None,
+) -> dict[str, Any]:
+    """One session in the shape the app's workout page reads."""
+    stamp = int((now or israel_now()).timestamp() * 1000)
+    return {
+        "id": f"wa-{uuid.uuid4().hex}",
+        "date": session_date,
+        "templateId": "bot",
+        "name": name.strip() or "אימון",
+        "startedAt": stamp,
+        "updatedAt": stamp,
+        "finishedAt": stamp,
+        "status": status if status in {"full", "partial", "not_done"} else "full",
+        "statusManual": True,
+        "exercises": exercises,
+    }
+
+
+def append_workout_session(
+    db: Session, user_id: str, session: dict[str, Any]
+) -> dict[str, Any]:
+    """Append one session to ``workout_log`` and return the updated state."""
+    state = read_workout_log(db, user_id)
+    sessions = [item for item in state["sessions"] if isinstance(item, dict)]
+    # Re-dictating the same day's workout corrects it instead of duplicating it.
+    sessions = [
+        item
+        for item in sessions
+        if not (
+            item.get("date") == session.get("date")
+            and str(item.get("name") or "") == str(session.get("name") or "")
+            and str(item.get("id") or "").startswith("wa-")
+        )
+    ]
+    sessions.append(session)
+    sessions = sorted(sessions, key=lambda item: str(item.get("date") or ""))[-MAX_WORKOUT_SESSIONS:]
+    state = {"version": 1, "sessions": sessions}
+    write_bucket(db, user_id, WORKOUT_LOG_KEY, state)
+    return state
+
+
+# ---------------------------------------------------------------------------
+# Correcting an entry that is already in today's journal
+# ---------------------------------------------------------------------------
+
+
+def find_today_entries(
+    db: Session, user_id: str, query: str, today: datetime.date | None = None
+) -> list[dict[str, Any]]:
+    """Today's entries whose name contains ``query`` (all of them when empty)."""
+    tracker = get_today_tracker(db, user_id, today)
+    entries = [entry for entry in tracker.get("entries") or [] if isinstance(entry, dict)]
+    needle = (query or "").strip().lower()
+    if not needle:
+        return entries
+    return [entry for entry in entries if needle in str(entry.get("name") or "").lower()]
+
+
+def update_entry(
+    db: Session,
+    user_id: str,
+    entry_id: str,
+    changes: dict[str, Any],
+    today: datetime.date | None = None,
+) -> dict[str, Any] | None:
+    """Apply ``changes`` to one of today's entries; returns the entry or None."""
+    today = today or today_local()
+    tracker = ensure_today_tracker(db, user_id, today)
+    entries = [entry for entry in tracker.get("entries") or [] if isinstance(entry, dict)]
+    updated: dict[str, Any] | None = None
+    for entry in entries:
+        if entry.get("id") != entry_id:
+            continue
+        for key in ("name", "calories", "protein", "carbohydrates", "fat"):
+            if key in changes and changes[key] is not None:
+                value = changes[key]
+                entry[key] = round(_num(value), 1) if key != "name" else str(value).strip()
+        updated = entry
+        break
+    if updated is None:
+        return None
+    tracker["entries"] = entries
+    write_bucket(db, user_id, TRACKER_KEY, tracker)
+    return updated
+
+
+def delete_entry(
+    db: Session,
+    user_id: str,
+    entry_id: str,
+    today: datetime.date | None = None,
+) -> bool:
+    """Remove one of today's entries; True when something was removed."""
+    today = today or today_local()
+    tracker = ensure_today_tracker(db, user_id, today)
+    entries = [entry for entry in tracker.get("entries") or [] if isinstance(entry, dict)]
+    remaining = [entry for entry in entries if entry.get("id") != entry_id]
+    if len(remaining) == len(entries):
+        return False
+    tracker["entries"] = remaining
+    write_bucket(db, user_id, TRACKER_KEY, tracker)
+    return True

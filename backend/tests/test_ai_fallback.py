@@ -255,13 +255,13 @@ def test_analyze_catalog_hit_bypasses_ai(monkeypatch, catalog) -> None:
     async def forbidden(*_):
         pytest.fail("Catalog hit must not invoke AI")
 
-    async def off_hit(*_):
+    async def off_hit(*_, **__):
         if catalog == "local":
             pytest.fail("Local catalog hit must not invoke Open Food Facts")
-        return hit
+        return [hit]
 
     monkeypatch.setattr(nutrition_lookup, "_local_lookup", lambda _: hit if catalog == "local" else None)
-    monkeypatch.setattr(nutrition_lookup, "_openfoodfacts_lookup", off_hit)
+    monkeypatch.setattr(nutrition_lookup, "_openfoodfacts_candidates", off_hit)
     monkeypatch.setattr(ai_fallback, "estimate", forbidden)
     with TestClient(app) as client:
         response = client.post("/ingredients/analyze", json={
@@ -279,11 +279,11 @@ def test_analyze_catalog_miss_returns_confirmable_scaled_ai(monkeypatch) -> None
     from app.main import app
     from app.services import nutrition_lookup
 
-    async def off_miss(*_):
-        return None
+    async def off_miss(*_, **__):
+        return []
 
     monkeypatch.setattr(nutrition_lookup, "_local_lookup", lambda _: None)
-    monkeypatch.setattr(nutrition_lookup, "_openfoodfacts_lookup", off_miss)
+    monkeypatch.setattr(nutrition_lookup, "_openfoodfacts_candidates", off_miss)
     _fake_openai(monkeypatch, '{"calories": 165, "protein": 31, "carbohydrates": 0, "sugar": 0, "fat": 3.6, "sodium": 70}')
     with TestClient(app) as client:
         response = client.post("/ingredients/analyze", json={

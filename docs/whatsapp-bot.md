@@ -41,11 +41,16 @@ Telegram additionally offers a one-tap deep link with the code - see
 
 | Tool | What it does |
 | --- | --- |
-| `lookup_food` | Nutrition per 100 g from the local Hebrew dataset, then Open Food Facts; optional portion scaling |
-| `log_meal` | Appends one entry to today's tracker (rolls the day over and archives yesterday into `history`) |
-| `today_totals` | Target, consumed, remaining |
+| `lookup_food` | Ranked candidates (up to 3) from the local Hebrew dataset first, Open Food Facts only when the catalog has nothing exact; per-100 g values plus the values for the given grams |
+| `log_meal` | Appends one entry to today's tracker (rolls the day over and archives yesterday into `history`); the entry keeps the user's own words, the catalog product goes in `matched` |
+| `today_totals` | Target, eaten with times, remaining, macro targets and what is left of each, water, vitamins |
 | `week_summary` | The app's own weekly summary (`services/weekly_summary.py`) |
+| `body_stats` | Weight now / start / goal, height, BMI, recent measurements and the trend |
+| `workout_summary` | Last session with exercises, weights and reps; sessions in the last 7 days |
+| `log_workout` | Records a dictated session into `workout_log` (sessions → exercises → sets) |
+| `edit_entry` / `delete_entry` | Corrects or removes an entry already logged today |
 | `add_water` | Adds water (default 180 ml = one cup) |
+| `library` | The user's saved products and saved meals, with their values |
 
 **Own data only.** A tool call always runs as the user resolved from the
 sender's WhatsApp link; no tool accepts a user id, and `_run_tool` rejects any
@@ -53,13 +58,26 @@ argument that names an account. Nothing crosses accounts through the bot — the
 coach area in the app stays the only place where data is shared, because there
 the trainee grants it explicitly.
 
-The agent never invents nutrition values: `lookup_food` returns `found: false`
-and the prompt tells it to ask the user instead. The app's AI *estimator* is
-deliberately not wired in — the bot only records numbers from a lookup or from
-the user.
+The agent never invents nutrition values, and the tools enforce it rather than
+just asking the prompt to behave:
 
-No workout tool: `workout_log` is a nested sessions → exercises → sets blob, and
-workout work in the app is paused. Worth adding when that surface settles.
+- **Matching** (`services/nutrition_lookup.py`): packaging words ("קופסת",
+  "גביע", "פרוסה") are dropped and "אחוז" becomes "%" before matching, so
+  "קופסת קוטג' 5 אחוז" resolves to the catalog's `קוטג׳ 5%` exactly. An exact
+  hit on a name or alias is the only result marked `exact`.
+- **Ambiguity is shown, not resolved**: anything that is not exact comes back as
+  2-3 candidates with their calories for the portion, and the prompt forbids
+  logging until the user picks one.
+- **`log_meal` requires `source`**: `lookup` (numbers from a candidate in this
+  conversation) or `user` (numbers the user gave). For `lookup`, the calories are
+  checked against the last lookup, which is stored per user in the `bot_lookup`
+  bucket with a 15-minute TTL, so a value the model made up is refused with
+  `values_not_from_lookup` instead of reaching the journal.
+- **The journal keeps his words**: the entry name is what he said
+  (`said`, plus the portion), and the catalog product is kept alongside as
+  `matched`.
+
+The app's AI *estimator* is deliberately not wired in.
 
 ## Environment variables
 

@@ -165,7 +165,7 @@ def test_log_meal_refuses_to_write_without_numbers() -> None:
     today = datetime.date(2026, 12, 27)
 
     with SessionLocal() as db:
-        result = _run(agent._tool_log_meal(db, user_id, {"name": "משהו"}, today))
+        result = _run(agent._tool_log_meal(db, user_id, {"said": "משהו", "source": "user"}, today))
         tracker = store.get_today_tracker(db, user_id, today)
 
     assert result["ok"] is False
@@ -182,7 +182,8 @@ def test_log_meal_sums_item_lines_and_reports_the_day() -> None:
             db,
             user_id,
             {
-                "name": "כריך",
+                "said": "כריך",
+                "source": "user",
                 "calories": 0,
                 "items": [
                     {"name": "לחם", "grams": 60, "calories": 150, "protein": 5, "carbohydrates": 28, "fat": 1.5},
@@ -202,7 +203,7 @@ def test_log_meal_rejects_implausible_calories() -> None:
     user_id, _ = _new_user()
     with SessionLocal() as db:
         result = _run(agent._tool_log_meal(
-            db, user_id, {"name": "x", "calories": 20_000}, datetime.date(2026, 12, 27)
+            db, user_id, {"said": "x", "calories": 20_000, "source": "user"}, datetime.date(2026, 12, 27)
         ))
     assert result["ok"] is False
     assert result["error"] == "implausible_calories"
@@ -216,24 +217,28 @@ def test_lookup_food_uses_the_local_dataset() -> None:
         ))
 
     assert result["found"] is True
-    assert result["source"] == "local"
-    assert result["per_100g"]["calories"] > 0
-    assert result["for_portion"]["calories"] == pytest.approx(result["per_100g"]["calories"] * 1.2, rel=0.02)
+    assert result["exact"] is True
+    top = result["candidates"][0]
+    assert top["source"] == "local"
+    assert top["per_100g"]["calories"] > 0
+    assert top["for_portion"]["calories"] == pytest.approx(top["per_100g"]["calories"] * 1.2, rel=0.02)
 
 
 def test_lookup_food_reports_a_miss_instead_of_guessing(monkeypatch) -> None:
     user_id, _ = _new_user()
 
-    async def _miss(name: str):
-        return None
+    async def _miss(name: str, limit: int = 3):
+        return []
 
-    monkeypatch.setattr(agent, "lookup", _miss)
+    monkeypatch.setattr(agent, "lookup_candidates", _miss)
     with SessionLocal() as db:
         result = _run(agent._tool_lookup_food(
             db, user_id, {"name": "משהו שלא קיים"}, datetime.date(2026, 12, 27)
         ))
 
-    assert result == {"found": False, "query": "משהו שלא קיים"}
+    assert result["found"] is False
+    assert result["query"] == "משהו שלא קיים"
+    assert "hint" in result
 
 
 def test_add_water_defaults_to_one_cup() -> None:
@@ -302,7 +307,7 @@ def test_agent_loop_runs_the_tool_and_writes_only_that_users_tracker(monkeypatch
             self._script = [
                 _tool_call_response(
                     "log_meal",
-                    {"name": "תפוח", "calories": 95, "protein": 0.5, "carbohydrates": 25, "fat": 0.3},
+                    {"said": "תפוח", "source": "user", "calories": 95, "protein": 0.5, "carbohydrates": 25, "fat": 0.3},
                 ),
                 _text_response("נרשם: תפוח, 95 קל׳."),
             ]
