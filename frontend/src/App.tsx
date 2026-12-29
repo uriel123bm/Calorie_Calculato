@@ -24,11 +24,11 @@ import { useVitamins } from "./hooks/useVitamins";
 import { usePushNotifications } from "./hooks/usePushNotifications";
 import { ReminderTimesSheet } from "./components/ReminderTimesSheet";
 import { BackupSheet } from "./components/BackupSheet";
-import { WhatsAppLinkSheet } from "./components/WhatsAppLinkSheet";
+import { ChatLinkSheet } from "./components/ChatLinkSheet";
 import { applyTheme } from "./hooks/useDarkMode";
 import { useWaterTracker } from "./hooks/useWaterTracker";
 import { useUserSettings } from "./hooks/useUserSettings";
-import { useWhatsAppConfigured } from "./hooks/useWhatsAppConfigured";
+import { useChatBotConfigured } from "./hooks/useChatBotConfigured";
 import { useOnlineStatus } from "./hooks/useOnlineStatus";
 import { useIngredientRows } from "./hooks/useIngredientRows";
 import { useSavedRecipes } from "./hooks/useSavedRecipes";
@@ -131,7 +131,7 @@ function AppShell({
   const [dontShowOnboardingAgain, setDontShowOnboardingAgain] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [backupOpen, setBackupOpen] = useState(false);
-  const [whatsappOpen, setWhatsappOpen] = useState(false);
+  const [chatBotOpen, setChatBotOpen] = useState(false);
   const [reminderSheetOpen, setReminderSheetOpen] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
   const [planWizardOpen, setPlanWizardOpen] = useState(false);
@@ -196,7 +196,7 @@ function AppShell({
   }, []);
   const { settings, patchSettings } = useUserSettings(userId);
   // Hidden until the backend reports the bot configured, so nobody creates a code for nothing.
-  const whatsappConfigured = useWhatsAppConfigured(Boolean(userId));
+  const chatBotConfigured = useChatBotConfigured(Boolean(userId));
   useEffect(() => {
     if (settings.theme === "dark" || settings.theme === "system") {
       patchSettings({ theme: "light" });
@@ -583,20 +583,20 @@ function AppShell({
               >
                 גיבוי ושחזור
               </button>
-              {whatsappConfigured && (
+              {chatBotConfigured && (
                 <button
                   type="button"
                   className="settings-menu-item"
                   role="menuitem"
                   onClick={() => {
                     setSettingsOpen(false);
-                    setWhatsappOpen(true);
+                    setChatBotOpen(true);
                   }}
                 >
                   <span className="material-symbols-outlined" style={{ fontSize: 16, verticalAlign: "middle", marginLeft: 4 }}>
                     chat
                   </span>
-                  חיבור לוואטסאפ
+                  חיבור לבוט
                 </button>
               )}
               <button
@@ -1111,7 +1111,7 @@ function AppShell({
 
       <BackupSheet open={backupOpen} userId={userId} onClose={() => setBackupOpen(false)} />
 
-      <WhatsAppLinkSheet open={whatsappOpen} onClose={() => setWhatsappOpen(false)} />
+      <ChatLinkSheet open={chatBotOpen} onClose={() => setChatBotOpen(false)} />
 
       <ReminderTimesSheet
         open={reminderSheetOpen}

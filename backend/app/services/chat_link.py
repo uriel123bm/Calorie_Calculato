@@ -39,8 +39,10 @@ class Channel(str, enum.Enum):
     TELEGRAM = "telegram"
 
 
-# "123456" — the only message shape handled before an account is linked.
+# "123456" — the only message shape handled before an account is linked, plus
+# the deep-link form: t.me/<bot>?start=123456 arrives as "/start 123456".
 _CODE_RE = re.compile(r"^\s*(\d{6})\s*$")
+_START_CODE_RE = re.compile(r"^\s*/start(?:@\w+)?\s+(\d{6})\s*$", re.IGNORECASE)
 
 LINK_HELP_TEXT: dict[Channel, str] = {
     Channel.WHATSAPP: (
@@ -72,8 +74,13 @@ ALREADY_LINKED_TEXT = "הצ'אט הזה כבר מחובר לחשבון. אפשר
 
 
 def extract_code(text: str | None) -> str | None:
-    """The 6-digit code in a message, or None when the text is anything else."""
-    match = _CODE_RE.match(text or "")
+    """The 6-digit code in a message, or None when the text is anything else.
+
+    Both shapes count: the code on its own, and Telegram's deep-link form
+    ``/start 123456``. Neither bypasses the checks in ``claim_code``.
+    """
+    raw = text or ""
+    match = _CODE_RE.match(raw) or _START_CODE_RE.match(raw)
     return match.group(1) if match else None
 
 

@@ -12,6 +12,8 @@ interface ImportMetaEnv {
   readonly VITE_POSTHOG_HOST?: string;
   /** WhatsApp bot number in international format, e.g. 972501234567 (optional) */
   readonly VITE_WHATSAPP_NUMBER?: string;
+  /** Telegram bot @username, e.g. calorie_uriel_bot (optional) */
+  readonly VITE_TELEGRAM_BOT_USERNAME?: string;
 }
 
 interface ImportMeta {
