@@ -330,23 +330,26 @@ export function DailyTracker({
                     <div className="progress-bar"><div className="progress-fill teal" style={{ width: `${progressPercent(totals.fat, mt.fat)}%` }} /></div>
                     <span className="macro-value">{totals.fat.toFixed(0)} / {mt.fat} גרם</span>
                   </div>
-                  {onMacroTargetsChange && (
-                    <button
-                      type="button"
-                      className="macro-bento-edit-btn ghost"
-                      onClick={() => { setDraftMacros(mt); setEditingMacros(true); }}
-                      title="ערוך יעדי מאקרו"
-                      aria-label="ערוך יעדי מאקרו"
-                    >
-                      <span className="material-symbols-outlined">edit</span>
-                      יעדים
-                    </button>
+                  {(onMacroTargetsChange || onOpenBotLink) && (
+                    <div className="home-goals-footer">
+                      {onMacroTargetsChange && (
+                        <button
+                          type="button"
+                          className="macro-bento-edit-btn ghost"
+                          onClick={() => { setDraftMacros(mt); setEditingMacros(true); }}
+                          title="ערוך יעדי מאקרו"
+                          aria-label="ערוך יעדי מאקרו"
+                        >
+                          <span className="material-symbols-outlined">edit</span>
+                          יעדים
+                        </button>
+                      )}
+                      {onOpenBotLink && <BotRobotButton onClick={onOpenBotLink} />}
+                    </div>
                   )}
                 </div>
               );
             })()}
-
-            {onOpenBotLink && <BotRobotButton onClick={onOpenBotLink} />}
 
             {editingMacros && onMacroTargetsChange && (
               <div className="macro-targets-editor">

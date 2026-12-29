@@ -7188,18 +7188,30 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 
 .home-today-card {
   margin-top: 4px;
-  position: relative;
 }
 
-/* ── רובוט הבוט: פינה ימנית-תחתונה של כרטיס היעדים ──
+/* ── רובוט הבוט: לצד שורת "יעדים" בכרטיס ──
    מופיע רק כל עוד אין חיבור לבוט, ונעלם ברגע שיש חיבור. */
+.home-goals-footer {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.home-goals-footer .macro-bento-edit-btn {
+  flex: 1;
+  min-width: 0;
+}
+
 .home-bot-robot {
-  position: absolute;
-  /* RTL: inline-start is the right side — the corner he circled. */
-  inset-inline-start: 10px;
-  bottom: 10px;
-  width: 34px;
-  height: 34px;
+  /* צבעי הרובוט */
+  --bot-line: #0f6b52;
+  --bot-body: #d9efe2;
+  --bot-antenna: #f0a53a;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
   /* A global button rule sets min-height 44px, which would make this an ellipse. */
   min-width: 0;
   min-height: 0;
@@ -7208,25 +7220,22 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--surface-low, #eef2ef);
-  border: 1px solid var(--border-subtle, #dfe5e2);
-  color: var(--primary);
+  background: var(--surface, #ffffff);
+  border: 1.5px solid rgba(15, 107, 82, 0.35);
+  box-shadow: 0 2px 6px rgba(15, 107, 82, 0.18);
   cursor: pointer;
-  z-index: 2;
   animation: bot-robot-drift 3.4s ease-in-out infinite;
 }
-
-.home-bot-robot .material-symbols-outlined { font-size: 19px; }
 
 .home-bot-robot:hover,
 .home-bot-robot:focus-visible {
   animation-play-state: paused;
-  transform: scale(1.08);
+  transform: scale(1.06);
 }
 
 @keyframes bot-robot-drift {
-  0%, 100% { transform: translateY(0) rotate(-4deg); }
-  50%      { transform: translateY(-4px) rotate(4deg); }
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50%      { transform: translateY(-3px) rotate(3deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
