@@ -18,7 +18,8 @@ from app.core.config import settings
 from app.db.database import SessionLocal
 from app.db.models import WhatsAppLink
 from app.main import create_app
-from app.services import whatsapp_guard as guard
+from app.services import chat_guard as guard
+from app.services import chat_inbound as inbound
 from app.services.whatsapp_signature import compute_signature
 
 client = TestClient(create_app(), raise_server_exceptions=True)
@@ -69,7 +70,8 @@ def agent_calls(monkeypatch) -> list[tuple[str, str]]:
         calls.append((user.id, text))
         return "נרשם ✅"
 
-    monkeypatch.setattr(wa, "run_agent", _fake_agent)
+    # The agent call lives in the shared dispatch both transports use.
+    monkeypatch.setattr(inbound, "run_agent", _fake_agent)
     return calls
 
 

@@ -5,6 +5,11 @@ food journal. The bot is part of the existing FastAPI backend (no separate
 service): `POST /whatsapp/webhook` receives Meta's events and calls the same
 service layer the app uses.
 
+The same bot also runs on Telegram, which needs no Meta approval — see
+[telegram-bot.md](telegram-bot.md). Everything below the transport is shared:
+`services/chat_inbound.py` (dispatch), `services/chat_agent.py` (agent + tools),
+`services/chat_link.py` (linking) and `services/chat_guard.py` (limits).
+
 ```
 WhatsApp user ──▶ Meta Cloud API ──▶ POST /whatsapp/webhook  (this backend, Render)
                                         │
@@ -20,11 +25,12 @@ The bot serves every app user, each against their own data. A WhatsApp number
 is only ever bound to one account, and one account to one number:
 
 1. In the app: **⚙️ → חיבור לוואטסאפ → צור קוד**. `POST /whatsapp/link-code`
-   returns a 6-digit code that is valid for `WHATSAPP_LINK_CODE_TTL_MINUTES`
-   (default 10) and stored only as an HMAC of the code.
-2. The user sends that code to the bot from WhatsApp.
+   returns a 6-digit code that is valid for `LINK_CODE_TTL_MINUTES` (default 10)
+   and stored only as an HMAC of the code.
+2. The user sends that code to the bot from WhatsApp (or Telegram — the code is
+   transport-neutral, `services/chat_link.py`).
 3. The bot links the sender's number to the account, replies once, and clears
-   the code — a code works exactly once.
+   the code — a code works exactly once, on one transport.
 
 Messages from an unlinked number get one short explanation of the linking flow
 (once per hour per number) and touch no data. `DELETE /whatsapp/link` unlinks.
@@ -63,8 +69,8 @@ workout work in the app is paused. Worth adding when that surface settles.
 | `WHATSAPP_PHONE_NUMBER_ID` | yes | The bot number's Cloud API phone number id |
 | `WHATSAPP_GRAPH_VERSION` | no | Default `v21.0` |
 | `WHATSAPP_RATE_LIMIT_PER_MINUTE` | no | Per-phone message cap, default 12 |
-| `WHATSAPP_LINK_CODE_TTL_MINUTES` | no | Default 10 |
-| `WHATSAPP_AGENT_MAX_ROUNDS` | no | Tool rounds per reply, default 4 |
+| `LINK_CODE_TTL_MINUTES` | no | Default 10, shared with Telegram |
+| `CHAT_AGENT_MAX_ROUNDS` | no | Tool rounds per reply, default 4, shared |
 | `OPENAI_API_KEY` | yes | Already set for the app's AI fallback; the agent loop reuses it |
 | `OPENAI_MODEL` | no | Default `gpt-6-luna` |
 
@@ -109,18 +115,19 @@ Replies go out through the real Cloud API, so to test end to end use a Meta test
 number and a real WhatsApp account. The unit tests replace the sender:
 
 ```bash
-cd backend && pytest tests/test_whatsapp_signature.py tests/test_whatsapp_webhook.py tests/test_whatsapp_store.py
+cd backend && pytest tests/test_whatsapp_webhook.py tests/test_whatsapp_store.py
 ```
 
 ## Decisions worth knowing
 
-- **In-process rate limit and dedupe.** `services/whatsapp_guard.py` keeps the
-  per-phone window, the message-id dedupe and the wrong-code brake in memory.
+- **In-process rate limit and dedupe.** `services/chat_guard.py` keeps the
+  per-identity window, the message-id dedupe and the wrong-code brake in memory.
   That matches the single Render instance; behind more than one instance the
   limits become per instance.
 - **"Today" is Israel time** (`services/reminders.israel_now`), like the push
   reminders. A user travelling across timezones logs into the IL day.
 - **Linking needs no new column on `users`.** The link lives in
-  `whatsapp_links`; a user without a row simply has no WhatsApp access.
+  `whatsapp_links` (and `telegram_links` for Telegram); a user without a row
+  simply has no access on that transport.
 - **Background replies.** The webhook acks Meta immediately and answers in a
   background task, because Meta retries slow webhooks.

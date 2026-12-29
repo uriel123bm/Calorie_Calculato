@@ -40,3 +40,9 @@ services:
         sync: false
       - key: WHATSAPP_PHONE_NUMBER_ID
         sync: false
+      # Telegram bot (optional). Leave unset to keep the webhook disabled.
+      # The webhook URL to register with setWebhook is <service-url>/telegram/webhook.
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false

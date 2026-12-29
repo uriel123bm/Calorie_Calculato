@@ -19,7 +19,7 @@ from app.db.database import SessionLocal
 from app.db.models import User
 from app.main import create_app
 from app.services import user_data_store as store
-from app.services import whatsapp_agent as agent
+from app.services import chat_agent as agent
 
 client = TestClient(create_app(), raise_server_exceptions=True)
 
