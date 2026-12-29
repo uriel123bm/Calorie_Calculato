@@ -7195,8 +7195,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
    מופיע רק כל עוד אין חיבור לבוט, ונעלם ברגע שיש חיבור. */
 .home-bot-robot {
   position: absolute;
-  inset-inline-end: 8px;
-  bottom: 6px;
+  /* RTL: inline-start is the right side — the corner he circled. */
+  inset-inline-start: 10px;
+  bottom: 10px;
   width: 32px;
   height: 32px;
   padding: 0;
