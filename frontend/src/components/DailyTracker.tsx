@@ -332,6 +332,8 @@ export function DailyTracker({
                   </div>
                   {(onMacroTargetsChange || onOpenBotLink) && (
                     <div className="home-goals-footer">
+                      {/* ראשון ב-DOM = בצד ימין ב-RTL, הפינה שהוא סימן */}
+                      {onOpenBotLink && <BotRobotButton onClick={onOpenBotLink} />}
                       {onMacroTargetsChange && (
                         <button
                           type="button"
@@ -344,7 +346,6 @@ export function DailyTracker({
                           יעדים
                         </button>
                       )}
-                      {onOpenBotLink && <BotRobotButton onClick={onOpenBotLink} />}
                     </div>
                   )}
                 </div>

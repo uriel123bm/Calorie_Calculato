@@ -7206,12 +7206,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 
 .home-bot-robot {
   /* צבעי הרובוט */
-  --bot-line: #0f6b52;
-  --bot-body: #d9efe2;
-  --bot-antenna: #f0a53a;
+  --bot-line: #0b5a44;
+  --bot-body: #cfe9dc;
+  --bot-antenna: #ef9d2a;
   flex: 0 0 auto;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   /* A global button rule sets min-height 44px, which would make this an ellipse. */
   min-width: 0;
   min-height: 0;

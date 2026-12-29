@@ -22,7 +22,7 @@ export function BotRobotButton({ onClick }: Props) {
       aria-label="חיבור לבוט"
       title="חבר את הבוט"
     >
-      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
         <line
           x1="16"
           y1="5.5"
