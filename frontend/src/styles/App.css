@@ -7198,8 +7198,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   /* RTL: inline-start is the right side — the corner he circled. */
   inset-inline-start: 10px;
   bottom: 10px;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
+  /* A global button rule sets min-height 44px, which would make this an ellipse. */
+  min-width: 0;
+  min-height: 0;
   padding: 0;
   border-radius: 50%;
   display: inline-flex;
