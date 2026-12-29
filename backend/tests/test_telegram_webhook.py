@@ -156,6 +156,14 @@ def test_wrong_secret_is_rejected(sent) -> None:
     assert sent == []
 
 
+def test_non_ascii_secret_header_is_refused_not_a_server_error(sent) -> None:
+    # Bytes, because httpx refuses to send a non-ASCII str header; a real client
+    # can still put raw bytes on the wire, which is what this reproduces.
+    response = _post(_update(900000028, "שלום"), secret=b"caf\xc3\xa9")
+    assert response.status_code == 403
+    assert sent == []
+
+
 def test_webhook_refuses_when_the_secret_is_not_configured(sent) -> None:
     object.__setattr__(settings, "telegram_webhook_secret", "")
     response = _post(_update(900000004, "שלום"))

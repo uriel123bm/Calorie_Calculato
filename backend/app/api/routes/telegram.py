@@ -59,11 +59,17 @@ def is_configured() -> bool:
 
 
 def verify_secret(header_value: str | None) -> bool:
-    """Constant-time check of the update's secret header; False for a missing one."""
+    """Constant-time check of the update's secret header; False for a missing one.
+
+    Compared as bytes: ``hmac.compare_digest`` raises on a non-ASCII str, and the
+    header is attacker-controlled, so a str compare would answer 500 instead of
+    refusing the request.
+    """
     expected = settings.telegram_webhook_secret
     if not expected or not header_value:
         return False
-    return hmac.compare_digest(header_value.strip(), expected)
+    provided = header_value.strip().encode("utf-8", "surrogatepass")
+    return hmac.compare_digest(provided, expected.encode("utf-8"))
 
 
 def _iter_text_messages(payload: Any) -> Iterator[tuple[str, str, str | None]]:

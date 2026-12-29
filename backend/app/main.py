@@ -22,6 +22,9 @@ from app.db.database import init_db
 
 
 logging.basicConfig(level=logging.INFO)
+# httpx logs every request URL at INFO. The Telegram Bot API carries the bot
+# token in the URL, so that line would put the token in the server logs.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 if settings.sentry_dsn:
     sentry_sdk.init(
