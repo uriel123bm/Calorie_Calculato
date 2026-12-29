@@ -11,7 +11,7 @@ The same bot also runs on Telegram, which needs no Meta approval — see
 `services/chat_link.py` (linking) and `services/chat_guard.py` (limits).
 
 ```
-WhatsApp user ──▶ Meta Cloud API ──▶ POST /whatsapp/webhook  (this backend, Render)
+WhatsApp user ──▶ Meta Cloud API ──▶ POST /whatsapp/webhook  (this backend, Vercel)
                                         │
                                         ├─ X-Hub-Signature-256 check
                                         ├─ phone → user via whatsapp_links
@@ -83,8 +83,9 @@ international format (e.g. `972501234567`). When set, the linking sheet shows a
 ## Meta setup
 
 1. Create a Meta app → add the **WhatsApp** product → get a test or real number.
-2. Callback URL: `https://<backend-host>/whatsapp/webhook`, verify token:
-   `WHATSAPP_VERIFY_TOKEN`.
+2. Callback URL: `https://<backend-host>/whatsapp/webhook` (live:
+   `https://calorie-calculato.vercel.app/_/backend/whatsapp/webhook`), verify
+   token: `WHATSAPP_VERIFY_TOKEN`.
 3. Subscribe to the `messages` field.
 4. Generate a permanent token (System user) and set `WHATSAPP_TOKEN` +
    `WHATSAPP_PHONE_NUMBER_ID` on Render.

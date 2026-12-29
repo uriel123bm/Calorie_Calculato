@@ -7,7 +7,7 @@ secret the backend has:
 
     TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... \
       python scripts/set_telegram_webhook.py \
-        --url https://calorie-calculator-api.onrender.com/telegram/webhook
+        --url https://calorie-calculato.vercel.app/_/backend/telegram/webhook
 
     # what Telegram currently has for this bot
     TELEGRAM_BOT_TOKEN=... python scripts/set_telegram_webhook.py --info

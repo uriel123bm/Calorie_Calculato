@@ -74,11 +74,15 @@ Messages from other bots are ignored too.
 
 ## Webhook registration
 
-The webhook URL is the backend host plus `/telegram/webhook`:
+The webhook URL is the backend host plus `/telegram/webhook`. This app's FastAPI
+backend is mounted by Vercel under `/_/backend` (`vercel.json`), so the live URL is:
 
 ```
-https://calorie-calculator-api.onrender.com/telegram/webhook
+https://calorie-calculato.vercel.app/_/backend/telegram/webhook
 ```
+
+Vercel deploys production on a version tag (the **Release** workflow), not on a
+merge to `main` - so the code above is only live after a release.
 
 Register it **after** the deploy that contains this code, otherwise Telegram
 posts updates to a 404 and marks the webhook as failing:
@@ -87,7 +91,7 @@ posts updates to a 404 and marks the webhook as failing:
 cd backend
 TELEGRAM_BOT_TOKEN=... TELEGRAM_WEBHOOK_SECRET=... \
   python scripts/set_telegram_webhook.py \
-    --url https://calorie-calculator-api.onrender.com/telegram/webhook
+    --url https://calorie-calculato.vercel.app/_/backend/telegram/webhook
 
 # check what Telegram has
 TELEGRAM_BOT_TOKEN=... python scripts/set_telegram_webhook.py --info
@@ -98,7 +102,7 @@ By hand, the same call is:
 ```bash
 curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
   -H 'Content-Type: application/json' \
-  -d '{"url":"https://calorie-calculator-api.onrender.com/telegram/webhook",
+  -d '{"url":"https://calorie-calculato.vercel.app/_/backend/telegram/webhook",
        "secret_token":"'"$TELEGRAM_WEBHOOK_SECRET"'",
        "allowed_updates":["message"]}'
 ```
